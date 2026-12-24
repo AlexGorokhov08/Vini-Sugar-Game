@@ -1023,7 +1023,7 @@ function fit(){const b=document.body,aw=b.clientWidth,ah=b.clientHeight;if(!aw||
 function placeMu(){const rc=cv.getBoundingClientRect(),gr=g.getBoundingClientRect();if(!rc.height)return;
  const u=rc.height/H,sz=Math.round(7.5*u*100)/100,b=document.querySelector('.top-btns'),ls=innerWidth>innerHeight;
  g.style.setProperty('--u',u+'px');g.style.setProperty('--mb',sz+'px');
- b.style.left=(rc.left-gr.left+(easy?(W-hdR)*u-sz:(W-hdR-36)*u-2*sz))+'px';b.style.top=(rc.top-gr.top+(ls?2:2+HY)*u)+'px'} // альбом: у самого верхнего края (не следует за счётчиком, смещённым под кнопки Telegram); портрет: на одной линии со счётчиками
+ b.style.left=(rc.left-gr.left+(easy?Math.min((W-hdR)*u-sz,innerWidth-16-rc.left-sz):(W-hdR-36)*u-2*sz))+'px';b.style.top=(rc.top-gr.top+(easy?5.75+HY:ls?2:2+HY)*u)+'px'} // альбом: у самого верхнего края (не следует за счётчиком, смещённым под кнопки Telegram); портрет: на одной линии со счётчиками
 // Компьютер: Telegram Desktop/Web или устройство с мышью
 function isDesk(){const t=tgw();if(t&&t.platform)return /^(tdesktop|macos|weba|webk|web|unigram)/.test(t.platform);return matchMedia('(hover:hover) and (pointer:fine)').matches}
 // На всех устройствах первые 3,5 с игру запустить нельзя: можно рассмотреть заставку и прочитать надписи
