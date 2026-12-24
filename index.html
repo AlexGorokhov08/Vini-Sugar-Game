@@ -56,12 +56,11 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
 
 .logo-box{aspect-ratio:1;display:flex;align-items:center;justify-content:center;overflow:hidden;}
 .logo-box img{width:100%;height:100%;object-fit:cover;transform:scale(1.4) translateY(-8%);}
-.scr.sm .logo-box{height:55%;}
+.scr.sm{padding-left:40cqw}
+.scr.sm .logo-box{position:absolute;left:6cqw;top:calc(50% - 15cqw);width:30cqw;height:30cqw}
+.dif.press{animation:press .3s ease-out forwards}
+@keyframes press{40%{transform:translate(.6cqw,.6cqw) scale(.94);box-shadow:0 0 0 var(--ink);background:#ffd84a}100%{transform:scale(1.08);background:#ffd84a}}
 /* Финал с промокодом: логотип слева (обычного размера), текст и промокод справа, чтобы всё помещалось и логотип не сжимался */
-#win.pcv:not([hidden]){display:grid}
-#win.pcv{grid-template-columns:auto auto;justify-content:center;align-content:center;align-items:center;column-gap:4cqw;row-gap:1.6cqw}
-#win.pcv .logo-box{grid-column:1;grid-row:1/span 4;height:30cqw;width:30cqw;flex:none}
-#win.pcv>:not(.logo-box){grid-column:2;max-width:60cqw}
 #cv{position:absolute;left:50%;top:0;transform:translateX(-50%);height:100%}
 .scr{box-shadow:0 0 0 100vmax var(--cream)}
 /* Заставка на весь экран. Альбом: картинка на 100% ширины экрана, надписи у нижнего края. Портрет: см. ниже */
@@ -95,6 +94,20 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
 #rothint svg{height:28px;width:auto;fill:var(--ink);shape-rendering:crispEdges;flex:none}
 @media (orientation:portrait){#rothint{display:flex}}
 .desk #rothint{display:none!important}
+/* вертикальный телефон: экраны с логотипом занимают весь экран и идут столбиком */
+@media (orientation:portrait){
+ .scr.sm{bottom:auto;height:calc(100dvh - var(--it));box-sizing:border-box;justify-content:flex-start;padding:6cqw 5cqw 0;gap:4cqw;font-size:3.6cqw}
+ .scr.sm .logo-box{position:static;width:44cqw;height:44cqw;flex:none}
+ .scr.sm h2{font-size:4.8cqw;line-height:1.5}
+ .scr.sm .hint{font-size:3cqw}
+ .scr.sm .dif{font-size:4.2cqw;padding:3cqw 5cqw;border-width:3px}
+ .scr.sm #dz{flex-direction:column;align-items:stretch;gap:4cqw}
+ .scr.sm #ws span{font-size:3cqw!important}
+ .scr.sm #pc{font-size:3.2cqw;padding:3cqw 4cqw;gap:3cqw}
+ .scr.sm #pc b{font-size:4.6cqw}
+ .scr.sm #pc button{font-size:3.4cqw;padding:2.4cqw 3cqw}
+ #g:has(.scr.sm:not([hidden])) ~ #rothint{top:auto;bottom:calc(var(--ib) + 16px)}
+}
 </style><script async src="https://telegram.org/js/telegram-web-app.js" onerror="window.__tgErr=1;window.tgFB&&tgFB()" onload="try{Telegram.WebApp.ready();Telegram.WebApp.expand();window.tgReady&&tgReady()}catch(e){}"></script>
 </head><body>
 <div id="g" data-st="splash">
@@ -104,7 +117,7 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
   
 </div>
 <div class="scr" id="splash">
-  <div class="sp-art"><img id="splashimg" alt="Vini Sugar" src="splash.png?v=9"></div>
+  <div class="sp-art"><img id="splashimg" alt="Vini Sugar" src="splash.webp?v=10"></div>
   <div class="sp-txt">
     <div class="go" id="gotag">Собирай сладости и избегай опасности</div>
     <div class="go" id="gostart">Нажми на экран, чтобы играть</div>
@@ -348,7 +361,9 @@ function newGame(){
 function act(){if(st==='splash'&&startLock)return;mInit();if(st==='fin'){if(Date.now()-finT<1000)return; // защита от случайного пропуска экрана с промокодом
   setSt('fin2');$('win').classList.remove('pcv');$('pc').hidden=true;$('ws').innerHTML='';$('wt').textContent=easy?'Теперь попробуй посложнее':'Сыграем ещё?';$('wh').textContent='Нажми, чтобы сыграть ещё раз';return}
  if(st==='nxt'){lv++;build();mus(lv+1);show('');setSt('play');beep(440)}else if(st==='over'){lives=3;build(1);show('');setSt('play');beep(440)}else if(st!=='play'){if($('mode').hidden){show('mode');$('easy').focus()}else pick(document.activeElement!==$('hard'))}}
-function pick(e){easy=e;lv=0;mInit();newGame()}
+let picking=false;
+function pick(e){if(picking)return;picking=true;mInit();const b=$(e?'easy':'hard');b.classList.add('press');beep(660,.08);
+ setTimeout(()=>{b.classList.remove('press');picking=false;easy=e;lv=0;newGame()},320)} // пауза, чтобы было видно нажатие
 for(const[id,e]of[['easy',true],['hard',false]])$(id).addEventListener('pointerdown',ev=>{ev.preventDefault();pick(e)});
 $('toeasy').addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();easy=true;act()});
 const DROP_T=24; // сколько кадров платформа трясётся перед падением (60 кадров = 1 с), было 60
