@@ -131,6 +131,7 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
 <div id="rothint"><svg viewBox="0 0 36 15"><path fill-rule="evenodd" d="M0,2 h7 v11 h-7 z M1,3 h5 v9 h-5 z M3,11 h1 v1 h-1 z M25,4 h11 v7 h-11 z M26,5 h9 v5 h-9 z M33,7 h1 v1 h-1 z M12,7 h6 v-2 h1 v1 h1 v1 h1 v1 h-1 v1 h-1 v1 h-1 v-2 h-6 z"/></svg><span>Поверните телефон набок</span></div>
 <div id="tc"><div><button id="bl" aria-label="Влево"></button><button id="br" aria-label="Вправо"></button></div><button id="bj" aria-label="Прыжок"></button></div>
 <script>
+const STATS_URL='https://vinipromo.darkflameproduction.workers.dev'; // куда слать отчёт о прохождении
 const PROMO_BOT='ViniSugarPromo_bot'; // бот, который выдаёт личные промокоды
 
 const $=id=>document.getElementById(id),g=$('g'),cv=$('cv'),x=cv.getContext('2d');
@@ -229,7 +230,7 @@ let jp=false,jb=0,paused=false;
 const FLAME_CAP=100; // самый длинный маршрут огонька по земле, где долго нет ямы (≈ две подвесные платформы); у ямы огонёк всё равно доходит до края
 let MEL=[],cy=0,camT=0;const MELT_T=72; // сколько кадров стоять на кубике до таяния (60 кадров = 1 с), было 36 // тающие кубики, вертикальная камера (cy - сдвиг мира вниз, т.е. камера поднялась)
 let st='splash',lv=0,L,P,FLM,ITEMS,hearts,MP=[],HL=[],p,cam=0,items,score,tot,lives,t=0,pts=[],bn=0,gameFrames=0,totalHurts=0;
-const K={},CNT=[];let easy=false,finT=0;
+const K={},CNT=[];let easy=false,switched=false,finT=0;
 // Маршруты огоньков на обычных уровнях.
 // Короткий участок (до FLAME_SHORT): один огонёк ходит от края до края, несколько делят участок поровну (каждый свою часть, крайние доходят до краёв).
 // Длинный участок без ям: короткий маршрут (FLAME_CAP): у ямы он прижат к её краю, иначе вокруг точки появления; у старта и у торта огоньки не ходят.
@@ -298,16 +299,18 @@ function build(retry){L=LV[lv];MEL=[];if(L.vert){buildV(retry);return}P=L.pl.map
   ITEMS=ITEMS.filter(a=>a[1]<L.w-88-8);items=ITEMS.map(a=>({t:a[0],x:a[1],y:a[2],on:1}));p={x:20,y:60,vx:0,vy:0,g:false,f:1,inv:0};score=0;pts=[];bn=retry?60:150;cam=0; window.SBF=new Set(); window.BF=[]; window.Swarms={};}
 let ac;function beep(f,d=.08){try{ac=ac||new AudioContext();const o=ac.createOscillator(),v=ac.createGain();o.type='square';o.frequency.value=f;v.gain.value=.1;v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(v);v.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 let wtS,wtG;
+let wtOn=false;
 function manageWater(a){ // тихий шум воды на уровне с водопадом
- if(!ac||muted){if(wtG)wtG.gain.value=0;return}
+ if(!ac||muted){if(wtG){wtG.gain.cancelScheduledValues(0);wtG.gain.value=0}wtOn=false;return}
  if(a){
-  if(!wtS){try{const len=ac.sampleRate*2,buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);let lp=0;
-   for(let i=0;i<len;i++){const w=Math.random()*2-1;lp+=(w-lp)*.35;d[i]=lp}
+  if(!wtS){try{const sr=ac.sampleRate,len=sr*9,fd=sr,buf=ac.createBuffer(1,len,sr),d=buf.getChannelData(0),raw=new Float32Array(len+fd);let lp=0;
+   for(let i=0;i<len+fd;i++){const w=Math.random()*2-1;lp+=(w-lp)*.35;raw[i]=lp}
+   for(let i=0;i<len;i++){const k=i/fd;d[i]=i<fd?raw[i]*Math.sqrt(k)+raw[len+i]*Math.sqrt(1-k):raw[i]} // плавный стык, чтобы повтор не был слышен
    wtS=ac.createBufferSource();wtS.buffer=buf;wtS.loop=true;
    const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=350;const lpf=ac.createBiquadFilter();lpf.type='lowpass';lpf.frequency.value=2800;
    wtG=ac.createGain();wtG.gain.value=0;wtS.connect(hp);hp.connect(lpf);lpf.connect(wtG);wtG.connect(mg);wtS.start()}catch(e){}}
-  if(wtG)wtG.gain.setTargetAtTime(.045,ac.currentTime,.4);
- }else if(wtG)wtG.gain.setTargetAtTime(0,ac.currentTime,.3)}
+  if(wtG&&!wtOn){wtOn=true;wtG.gain.cancelScheduledValues(ac.currentTime);wtG.gain.setTargetAtTime(.045,ac.currentTime,.4)}
+ }else if(wtG&&wtOn){wtOn=false;wtG.gain.cancelScheduledValues(ac.currentTime);wtG.gain.setTargetAtTime(0,ac.currentTime,.3)}}
 let bzO,bzG;function manageBuzz(a){if(!ac||muted){if(bzG)bzG.gain.value=0;return}if(a){if(!bzO){try{bzO=ac.createOscillator();bzG=ac.createGain();bzO.type='sawtooth';bzO.frequency.value=140;bzG.gain.value=0;bzO.connect(bzG);bzG.connect(mg);bzO.start()}catch(e){}}if(bzG){bzG.gain.setTargetAtTime(0.06,ac.currentTime,0.1);bzO.frequency.setTargetAtTime(140+Math.sin(t/4)*15,ac.currentTime,0.1)}}else if(bzG){bzG.gain.setTargetAtTime(0,ac.currentTime,0.2)}}
 
 const SC={PEN:[0,2,4,7,9],MAJ:[0,2,4,5,7,9,11],MIN:[0,2,3,5,7,8,10]};
@@ -362,10 +365,13 @@ function act(){if(st==='splash'&&startLock)return;mInit();if(st==='fin'){if(Date
   setSt('fin2');$('win').classList.remove('pcv');$('pc').hidden=true;$('ws').innerHTML='';$('wt').textContent=easy?'Теперь попробуй поинтереснее':'Сыграем ещё?';$('wh').textContent='Нажми, чтобы сыграть ещё раз';return}
  if(st==='nxt'){lv++;build();mus(lv+1);show('');setSt('play');beep(440)}else if(st==='over'){lives=3;build(1);show('');setSt('play');beep(440)}else if(st!=='play'){if($('mode').hidden){show('mode');$('easy').focus()}else pick(document.activeElement!==$('hard'))}}
 let picking=false;
+function report(d){try{if(!STATS_URL)return;const w=window.Telegram&&Telegram.WebApp;
+ d.init=(w&&w.initData)||new URLSearchParams(location.hash.slice(1)).get('tgWebAppData');if(!d.init)return;
+ fetch(STATS_URL.replace(/\/+$/,'')+'/run',{method:'POST',mode:'no-cors',keepalive:true,body:JSON.stringify(d)}).catch(()=>{})}catch(e){}}
 function pick(e){if(picking)return;picking=true;mInit();const b=$(e?'easy':'hard');b.classList.add('press');beep(660,.08);
- setTimeout(()=>{b.classList.remove('press');picking=false;easy=e;lv=0;newGame()},320)} // пауза, чтобы было видно нажатие
+ setTimeout(()=>{b.classList.remove('press');picking=false;easy=e;switched=false;lv=0;newGame()},320)} // пауза, чтобы было видно нажатие
 for(const[id,e]of[['easy',true],['hard',false]])$(id).addEventListener('pointerdown',ev=>{ev.preventDefault();pick(e)});
-$('toeasy').addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();easy=true;act();placeMu()});
+$('toeasy').addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();easy=true;switched=true;act();placeMu()});
 const DROP_T=24; // сколько кадров платформа трясётся перед падением (60 кадров = 1 с), было 60
 function hurt(fall){if(!easy)lives--;totalHurts++;beep(150,.25);if(lives<=0){setSt('over');show('over');return}
  if(fall){p.x=L.G.filter(a=>a[0]<=p.x).pop()[0]+10;p.y=60;p.vy=0;if(easy&&p.safe){p.x=p.safe[0];p.y=p.safe[1]}p.vx=0;p.on=null}else p.vy=-4*(L.moon?Math.sqrt(MOON_G):1);p.inv=90;
@@ -382,6 +388,7 @@ function fin(){tot+=score;CNT[lv]=items.length;const last=lv>=LV.length-1;setSt(
   $('ws').innerHTML=last?stText+'<br><span style="font-size:1.2cqw;opacity:0.8;color:var(--pink)">Для промокода нужно '+need+'%</span>':'Собрано: '+score+' из '+items.length;
  }
  finT=Date.now();
+  if(last)report({easy,switched,secs,hurts:totalHurts,got:tot,total:mx});
   $('wt').textContent=last?'Все уровни пройдены!':'Уровень '+(lv+1)+' пройден!';
  $('wh').textContent=last?'Нажми, чтобы продолжить':'Нажми, чтобы идти дальше';show('win');beep(660,.3)}
 
