@@ -364,6 +364,11 @@ function act(){if(st==='splash'&&startLock)return;mInit();if(st==='fin'){if(Date
   setSt('fin2');$('win').classList.remove('pcv');$('pc').hidden=true;$('ws').innerHTML='';$('wt').textContent=easy?'Теперь попробуй поинтереснее':'Сыграем ещё?';$('wh').textContent='Нажми, чтобы сыграть ещё раз';return}
  if(st==='nxt'){lv++;build();mus(lv+1);show('');setSt('play');beep(440)}else if(st==='over'){lives=3;build(1);show('');setSt('play');beep(440)}else if(st!=='play'){if($('mode').hidden){show('mode');$('easy').focus()}else pick(document.activeElement!==$('hard'))}}
 let picking=false;
+// ВРЕМЕННО: проверка связи с Google (убрать после проверки: этот блок)
+setTimeout(()=>{const d=document.createElement('div');d.textContent='Google: проверяю…';$('mode').append(d);
+ const u='https://script.google.com/macros/s/AKfycbzJ-HvrE-_N6zyJujUcy_4ew_TnDhM6CWtPIVdekaH6iDRtgupl59tXeNe7fSkC5oT-RQ/exec';
+ const c=new AbortController();setTimeout(()=>c.abort(),20000);
+ fetch(u,{method:'POST',mode:'no-cors',body:'test',signal:c.signal}).then(()=>d.textContent='Google: связь есть',()=>d.textContent='Google: связи нет')},0);
 function pick(e){if(picking)return;picking=true;mInit();const b=$(e?'easy':'hard');b.classList.add('press');beep(660,.08);
  setTimeout(()=>{b.classList.remove('press');picking=false;easy=e;lv=0;newGame()},320)} // пауза, чтобы было видно нажатие
 for(const[id,e]of[['easy',true],['hard',false]])$(id).addEventListener('pointerdown',ev=>{ev.preventDefault();pick(e)});
