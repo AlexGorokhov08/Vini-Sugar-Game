@@ -124,14 +124,13 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
   </div>
   
 </div>
-<div class="scr sm" id="mode" hidden><div class="logo-box"><img alt="Vini Sugar" src="logo.png"></div><div>Как будем играть?</div><div id="dz"><button class="dif" id="easy">Полегче</button><button class="dif" id="hard">Поинтереснее</button></div><div class="hint">Полегче: жизни не заканчиваются · v2</div></div>
+<div class="scr sm" id="mode" hidden><div class="logo-box"><img alt="Vini Sugar" src="logo.png"></div><div>Как будем играть?</div><div id="dz"><button class="dif" id="easy">Полегче</button><button class="dif" id="hard">Поинтереснее</button></div><div class="hint">Полегче: жизни не заканчиваются</div></div>
 <div class="scr sm" id="over" hidden><div class="logo-box"><img alt="Vini Sugar" src="logo.png"></div><h2>Не вышло!</h2><div>Нажми, чтобы начать уровень заново</div><button class="dif" id="toeasy">Продолжить полегче</button></div>
 <div class="scr sm" id="win" hidden><div class="logo-box"><img alt="Vini Sugar" src="logo.png"></div><h2 id="wt"></h2><div id="ws"></div><div id="pc" hidden><div>Промокод на скидку 10% на один следующий заказ</div><b id="pcd"></b><button id="pcb">Скопировать</button></div><div class="hint" id="wh"></div></div>
 </div>
 <div id="rothint"><svg viewBox="0 0 36 15"><path fill-rule="evenodd" d="M0,2 h7 v11 h-7 z M1,3 h5 v9 h-5 z M3,11 h1 v1 h-1 z M25,4 h11 v7 h-11 z M26,5 h9 v5 h-9 z M33,7 h1 v1 h-1 z M12,7 h6 v-2 h1 v1 h1 v1 h1 v1 h-1 v1 h-1 v1 h-1 v-2 h-6 z"/></svg><span>Поверните телефон набок</span></div>
 <div id="tc"><div><button id="bl" aria-label="Влево"></button><button id="br" aria-label="Вправо"></button></div><button id="bj" aria-label="Прыжок"></button></div>
 <script>
-const STATS_URL='https://vinipromo.darkflameproduction.workers.dev'; // куда слать отчёт о прохождении
 const PROMO_BOT='ViniSugarGame_bot'; // бот, который выдаёт личные промокоды
 
 const $=id=>document.getElementById(id),g=$('g'),cv=$('cv'),x=cv.getContext('2d');
@@ -230,7 +229,7 @@ let jp=false,jb=0,paused=false;
 const FLAME_CAP=100; // самый длинный маршрут огонька по земле, где долго нет ямы (≈ две подвесные платформы); у ямы огонёк всё равно доходит до края
 let MEL=[],cy=0,camT=0;const MELT_T=72; // сколько кадров стоять на кубике до таяния (60 кадров = 1 с), было 36 // тающие кубики, вертикальная камера (cy - сдвиг мира вниз, т.е. камера поднялась)
 let st='splash',lv=0,L,P,FLM,ITEMS,hearts,MP=[],HL=[],p,cam=0,items,score,tot,lives,t=0,pts=[],bn=0,gameFrames=0,totalHurts=0;
-const K={},CNT=[];let easy=false,switched=false,finT=0;
+const K={},CNT=[];let easy=false,finT=0,winArg='';
 // Маршруты огоньков на обычных уровнях.
 // Короткий участок (до FLAME_SHORT): один огонёк ходит от края до края, несколько делят участок поровну (каждый свою часть, крайние доходят до краёв).
 // Длинный участок без ям: короткий маршрут (FLAME_CAP): у ямы он прижат к её краю, иначе вокруг точки появления; у старта и у торта огоньки не ходят.
@@ -358,28 +357,17 @@ mInit();setInterval(mtick,60);
 function show(id){['splash','mode','over','win'].forEach(s=>$(s).hidden=s!==id)}
 function setSt(s){st=s;g.dataset.st=s}
 function newGame(){
- mInit();lives=3;tot=0;gameFrames=0;totalHurts=0;build();mus(lv+1);show('');setSt('play');placeMu();beep(440);
+ mInit();lives=3;tot=0;gameFrames=0;totalHurts=0;build();mus(1);show('');setSt('play');placeMu();beep(440);
  setTimeout(() => { if($('rothint')) $('rothint').style.display='none'; }, 5000);
 }
 function act(){if(st==='splash'&&startLock)return;mInit();if(st==='fin'){if(Date.now()-finT<1000)return; // защита от случайного пропуска экрана с промокодом
   setSt('fin2');$('win').classList.remove('pcv');$('pc').hidden=true;$('ws').innerHTML='';$('wt').textContent=easy?'Теперь попробуй поинтереснее':'Сыграем ещё?';$('wh').textContent='Нажми, чтобы сыграть ещё раз';return}
  if(st==='nxt'){lv++;build();mus(lv+1);show('');setSt('play');beep(440)}else if(st==='over'){lives=3;build(1);show('');setSt('play');beep(440)}else if(st!=='play'){if($('mode').hidden){show('mode');$('easy').focus()}else pick(document.activeElement!==$('hard'))}}
 let picking=false;
-function diag(t){let e=$('diag');if(!e){e=document.createElement('div');e.id='diag';e.style.cssText='position:fixed;left:0;right:0;top:18%;z-index:99;text-align:center;font:12px monospace;color:#2b2b2b;pointer-events:none';document.body.appendChild(e)}e.textContent=t} // временно, для проверки отчётов
-function report(d){try{if(!STATS_URL)return diag('отчёт: нет адреса');const w=window.Telegram&&Telegram.WebApp;
- d.init=(w&&w.initData)||new URLSearchParams(location.hash.slice(1)).get('tgWebAppData');if(!d.init)return diag('отчёт: Telegram не передал данные игрока');
- diag('отчёт: отправляю…');
- fetch(STATS_URL.replace(/\/+$/,'')+'/run',{method:'POST',mode:'no-cors',keepalive:true,body:JSON.stringify(d)}).then(()=>diag('отчёт: отправлен'),e=>diag('отчёт: нет связи ('+e.message+')'))}catch(e){diag('отчёт: ошибка '+e.message)}}
-// ВРЕМЕННО: выбор уровня для проверки (убрать перед запуском: этот блок)
-let startLv=0;
-setTimeout(()=>{const r=document.createElement('div');r.style.cssText='display:flex;gap:2cqw;justify-content:center;align-items:center';r.append('Уровень:');
- LV.forEach((_,i)=>{const b=document.createElement('button');b.textContent=i+1;b.style.cssText='font:inherit;color:#2b2b2b;border:2px solid #2b2b2b;padding:1cqw 2cqw;background:'+(i?'#fff':'#ffd84a');
-  b.addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();startLv=i;r.querySelectorAll('button').forEach(x=>x.style.background=x===b?'#ffd84a':'#fff')});r.append(b)});
- $('mode').append(r)},0);
 function pick(e){if(picking)return;picking=true;mInit();const b=$(e?'easy':'hard');b.classList.add('press');beep(660,.08);
- setTimeout(()=>{b.classList.remove('press');picking=false;easy=e;switched=false;lv=startLv;newGame()},320)} // пауза, чтобы было видно нажатие
+ setTimeout(()=>{b.classList.remove('press');picking=false;easy=e;lv=0;newGame()},320)} // пауза, чтобы было видно нажатие
 for(const[id,e]of[['easy',true],['hard',false]])$(id).addEventListener('pointerdown',ev=>{ev.preventDefault();pick(e)});
-$('toeasy').addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();easy=true;switched=true;act();placeMu()});
+$('toeasy').addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();easy=true;act();placeMu()});
 const DROP_T=24; // сколько кадров платформа трясётся перед падением (60 кадров = 1 с), было 60
 function hurt(fall){if(!easy)lives--;totalHurts++;beep(150,.25);if(lives<=0){setSt('over');show('over');return}
  if(fall){p.x=L.G.filter(a=>a[0]<=p.x).pop()[0]+10;p.y=60;p.vy=0;if(easy&&p.safe){p.x=p.safe[0];p.y=p.safe[1]}p.vx=0;p.on=null}else p.vy=-4*(L.moon?Math.sqrt(MOON_G):1);p.inv=90;
@@ -396,7 +384,7 @@ function fin(){tot+=score;CNT[lv]=items.length;const last=lv>=LV.length-1;setSt(
   $('ws').innerHTML=last?stText+'<br><span style="font-size:1.2cqw;opacity:0.8;color:var(--pink)">Для промокода нужно '+need+'%</span>':'Собрано: '+score+' из '+items.length;
  }
  finT=Date.now();
-  if(last)report({easy,switched,secs,hurts:totalHurts,got:tot,total:mx});
+  winArg=['',easy?'e':'i',secs,totalHurts,tot,mx].join('_'); // статистика для бота, уходит вместе с кнопкой промокода
   $('wt').textContent=last?'Все уровни пройдены!':'Уровень '+(lv+1)+' пройден!';
  $('wh').textContent=last?'Нажми, чтобы продолжить':'Нажми, чтобы идти дальше';show('win');beep(660,.3)}
 
@@ -1006,7 +994,7 @@ function hT(e){if(e.cancelable)e.preventDefault();['l','r','j'].forEach(k=>K[k]=
 [['bl','l'],['br','r'],['bj','j']].forEach(([id,m])=>{const b=$(id);b.addEventListener('mousedown',e=>{e.preventDefault();K[m]=1;b.classList.add('on')});['mouseup','mouseleave'].forEach(ev=>b.addEventListener(ev,()=>{K[m]=0;b.classList.remove('on')}))});
 ['splash','over','win'].forEach(id=>$(id).addEventListener('pointerdown',act));
 $('pc').addEventListener('pointerdown',e=>e.stopPropagation());
-$('pcb').addEventListener('click',()=>{const url='https://t.me/'+PROMO_BOT+'?start=win';try{const t=tgw();if(t&&t.openTelegramLink)t.openTelegramLink(url);else window.open(url,'_blank')}catch(e){window.open(url,'_blank')}$('pcb').textContent='Открыть чат с ботом'});
+$('pcb').addEventListener('click',()=>{const url='https://t.me/'+PROMO_BOT+'?start=win'+winArg;try{const t=tgw();if(t&&t.openTelegramLink)t.openTelegramLink(url);else window.open(url,'_blank')}catch(e){window.open(url,'_blank')}$('pcb').textContent='Открыть чат с ботом'});
 $('rothint').addEventListener('pointerdown',()=>{$('rothint').style.display='none'});
 $('mu').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();muted=!muted;$('mu').classList.toggle('off',muted);if(mg)mg.gain.value=muted?0:1});
 lives=3;tot=0;build();requestAnimationFrame(loop);
