@@ -358,7 +358,7 @@ mInit();setInterval(mtick,60);
 function show(id){['splash','mode','over','win'].forEach(s=>$(s).hidden=s!==id)}
 function setSt(s){st=s;g.dataset.st=s}
 function newGame(){
- mInit();lives=3;tot=0;gameFrames=0;totalHurts=0;build();mus(1);show('');setSt('play');placeMu();beep(440);
+ mInit();lives=3;tot=0;gameFrames=0;totalHurts=0;build();mus(lv+1);show('');setSt('play');placeMu();beep(440);
  setTimeout(() => { if($('rothint')) $('rothint').style.display='none'; }, 5000);
 }
 function act(){if(st==='splash'&&startLock)return;mInit();if(st==='fin'){if(Date.now()-finT<1000)return; // защита от случайного пропуска экрана с промокодом
@@ -370,8 +370,14 @@ function report(d){try{if(!STATS_URL)return diag('отчёт: нет адрес�
  d.init=(w&&w.initData)||new URLSearchParams(location.hash.slice(1)).get('tgWebAppData');if(!d.init)return diag('отчёт: Telegram не передал данные игрока');
  diag('отчёт: отправляю…');
  fetch(STATS_URL.replace(/\/+$/,'')+'/run',{method:'POST',mode:'no-cors',keepalive:true,body:JSON.stringify(d)}).then(()=>diag('отчёт: отправлен'),e=>diag('отчёт: нет связи ('+e.message+')'))}catch(e){diag('отчёт: ошибка '+e.message)}}
+// ВРЕМЕННО: выбор уровня для проверки (убрать перед запуском: этот блок)
+let startLv=0;
+setTimeout(()=>{const r=document.createElement('div');r.style.cssText='display:flex;gap:2cqw;justify-content:center;align-items:center';r.append('Уровень:');
+ LV.forEach((_,i)=>{const b=document.createElement('button');b.textContent=i+1;b.style.cssText='font:inherit;color:#2b2b2b;border:2px solid #2b2b2b;padding:1cqw 2cqw;background:'+(i?'#fff':'#ffd84a');
+  b.addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();startLv=i;r.querySelectorAll('button').forEach(x=>x.style.background=x===b?'#ffd84a':'#fff')});r.append(b)});
+ $('mode').append(r)},0);
 function pick(e){if(picking)return;picking=true;mInit();const b=$(e?'easy':'hard');b.classList.add('press');beep(660,.08);
- setTimeout(()=>{b.classList.remove('press');picking=false;easy=e;switched=false;lv=0;newGame()},320)} // пауза, чтобы было видно нажатие
+ setTimeout(()=>{b.classList.remove('press');picking=false;easy=e;switched=false;lv=startLv;newGame()},320)} // пауза, чтобы было видно нажатие
 for(const[id,e]of[['easy',true],['hard',false]])$(id).addEventListener('pointerdown',ev=>{ev.preventDefault();pick(e)});
 $('toeasy').addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();easy=true;switched=true;act();placeMu()});
 const DROP_T=24; // сколько кадров платформа трясётся перед падением (60 кадров = 1 с), было 60
