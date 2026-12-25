@@ -131,7 +131,7 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
 <div id="rothint"><svg viewBox="0 0 36 15"><path fill-rule="evenodd" d="M0,2 h7 v11 h-7 z M1,3 h5 v9 h-5 z M3,11 h1 v1 h-1 z M25,4 h11 v7 h-11 z M26,5 h9 v5 h-9 z M33,7 h1 v1 h-1 z M12,7 h6 v-2 h1 v1 h1 v1 h1 v1 h-1 v1 h-1 v1 h-1 v-2 h-6 z"/></svg><span>Поверните телефон набок</span></div>
 <div id="tc"><div><button id="bl" aria-label="Влево"></button><button id="br" aria-label="Вправо"></button></div><button id="bj" aria-label="Прыжок"></button></div>
 <script>
-const PROMO_BOT='ViniSugarGame_bot'; // бот, который выдаёт личные промокоды
+const PROMO_BOT='ViniSugarPromo_bot'; // бот, который выдаёт личные промокоды
 
 const $=id=>document.getElementById(id),g=$('g'),cv=$('cv'),x=cv.getContext('2d');
 let W=208,HY=0,hdL=3,hdR=3,cntW=62;const H=117,GY=80,INK='#2b2b2b',PH=[20,36,46,-22];cv.width=W;cv.height=H;
@@ -994,7 +994,7 @@ function hT(e){if(e.cancelable)e.preventDefault();['l','r','j'].forEach(k=>K[k]=
 [['bl','l'],['br','r'],['bj','j']].forEach(([id,m])=>{const b=$(id);b.addEventListener('mousedown',e=>{e.preventDefault();K[m]=1;b.classList.add('on')});['mouseup','mouseleave'].forEach(ev=>b.addEventListener(ev,()=>{K[m]=0;b.classList.remove('on')}))});
 ['splash','over','win'].forEach(id=>$(id).addEventListener('pointerdown',act));
 $('pc').addEventListener('pointerdown',e=>e.stopPropagation());
-$('pcb').addEventListener('click',()=>{const url='https://t.me/'+PROMO_BOT+'?start=win'+winArg;try{const t=tgw();if(t&&t.openTelegramLink){t.openTelegramLink(url);setTimeout(()=>{try{t.close()}catch(e){}},600) /* чат открывается под игрой, поэтому закрываем её */}else window.open(url,'_blank')}catch(e){window.open(url,'_blank')}$('pcb').textContent='Открыть чат с ботом'});
+$('pcb').addEventListener('click',()=>{const url='https://t.me/'+PROMO_BOT+'?start=win'+winArg;try{const t=tgw();if(t&&t.openTelegramLink)t.openTelegramLink(url);else window.open(url,'_blank')}catch(e){window.open(url,'_blank')}$('pcb').textContent='Открыть чат с ботом'});
 $('rothint').addEventListener('pointerdown',()=>{$('rothint').style.display='none'});
 $('mu').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();muted=!muted;$('mu').classList.toggle('off',muted);if(mg)mg.gain.value=muted?0:1});
 lives=3;tot=0;build();requestAnimationFrame(loop);
@@ -1094,7 +1094,7 @@ function tgFB(){
  const WA={platform:hp.tgWebAppPlatform||'android',version:ver,isFullscreen:false,
   isVersionAtLeast:v=>cmp(ver,v)>=0,ready(){post('web_app_ready')},expand(){post('web_app_expand')},
   requestFullscreen(){post('web_app_request_fullscreen')},exitFullscreen(){post('web_app_exit_fullscreen')},
-  onEvent(n,f){(cbs[n]=cbs[n]||[]).push(f)},offEvent(){},close(){post('web_app_close')},openTelegramLink(u){try{const a=document.createElement('a');a.href=u;post('web_app_open_tg_link',{path_full:a.pathname+a.search})}catch(e){}}};
+  onEvent(n,f){(cbs[n]=cbs[n]||[]).push(f)},offEvent(){},openTelegramLink(u){try{const a=document.createElement('a');a.href=u;post('web_app_open_tg_link',{path_full:a.pathname+a.search})}catch(e){}}};
  const recv=(ev,d)=>{d=d||{};
   if(ev==='fullscreen_changed'){WA.isFullscreen=!!d.is_fullscreen;fire('fullscreenChanged')}
   else if(ev==='safe_area_changed'){['top','bottom','left','right'].forEach(k=>css('--tg-safe-area-inset-'+k,d[k]));fire('safeAreaChanged')}
