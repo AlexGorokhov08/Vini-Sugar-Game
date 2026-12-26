@@ -200,7 +200,7 @@ const LV=[
 {nm:'Карамельный закат',sw:[3,4,5],sky:['#ffb199','#ffc3a0','#ffd6a5','#ffe8b8'],sun:[150,52,14,'#fff1c1'],cl:'#fff1ec',h1:'#ffa9c9',h2:'#ff86b3',gt:'#ffd1e0',gd:'#c2557f',gs:'#e5a36a',gc:'#9be7ff',f:['#fff','#ff5c8a','#ffd84a'],de:'candy',mv:12,w:1600,mp:[[308,2,34,26,0,.025],[788,2,34,26,0,.03],[1058,2,34,26,0,.035]],
  G:[[0,282],[368,164],[618,144],[848,184],[1118,482]],pl:[[80,1,40],[150,2,40],[400,2,50],[470,3,40],[553,2,44],[650,2,50],[900,2,50],[980,3,40],[1160,1,40],[1230,2,56],[1330,3,40],[1400,2,50]],fl:[220,440,700,[900,0],[960,3.14],1250,1380],it:[[930,55]]},
 {nm:'Шоколадная ночь',sw:[6,7,8],sky:['#1b1b4a','#2a2060','#43287a','#6a3a8f'],sun:[34,22,9,'#fff7c9'],cl:null,st:1,h1:'#4b2a6a',h2:'#35204f',gt:'#d89bff',gd:'#6a2f9a',gs:'#5a3524',gc:'#ffd84a',f:['#ffd84a','#8ee6ff','#ff9be0'],de:'bar',mv:16,w:1800,mp:[[658,0,34,12,0,.03],[1258,0,34,12,0,.03],[258,2,34,0,10,.03]],
- G:[[0,232],[318,142],[510,122],[718,132],[900,122],[1108,124],[1318,482]],pl:[[100,1,40],[170,2,40],[320,2,40],[380,3,40],[530,2,50],[600,3,40],[740,2,40],[800,3,40],[930,2,50],[1045,3,40],[1110,2,50],[1180,3,40],[1330,1,40],[1400,2,50],[1500,3,40],[1600,2,50],[1670,1,40]],fl:[180,[340,0],[390,3.14],606,810,[940,0],[1000,3.14],1200,1450,1600],it:[[365,55],[970,55]]},
+ G:[[0,232],[318,142],[510,122],[718,132],[900,122],[1108,124],[1318,482]],pl:[[100,1,40],[170,2,40],[320,2,40],[380,3,40],[530,2,50],[600,3,40],[740,2,40],[800,3,40],[930,2,50],[1045,3,40],[1110,2,50],[1180,3,40],[1330,1,40],[1400,2,50],[1500,3,40],[1600,2,50]],fl:[180,[340,0],[390,3.14],606,810,[940,0],[1000,3.14],1200,1450,1600],it:[[365,55],[970,55]]},
 {nm:'Молочный водопад',vert:1,noauto:1,sw:[18,19,20],w:304,x0:52,x1:242,top:-844,gx:116,ptop:[92,130],
  sky:['#ffd9c9','#ffe3d3','#ffece0','#fff5ec'],sun:[170,34,11,'#fff3c4'],cl:'#fff9f3',h1:'#f3c9b0',h2:'#e3ad8f',
  gt:'#fff6e6',gd:'#7a4a2a',gs:'#d9a066',gc:'#9fd8ff',f:['#fff','#9fd8ff','#f7a8b8'],de:'fall',mv:20,fd:48,
@@ -316,14 +316,14 @@ const SC={PEN:[0,2,4,7,9],MAJ:[0,2,4,5,7,9,11],MIN:[0,2,3,5,7,8,10]};
 
 // Оригинальные стабильные мелодии + ускоренный темп (b)
 const TR=[
-{r:64,s:'PEN',b:220,w:'triangle',m:'0.2.4.7.9.7.4.2.5.7.9.7.4.2.0...0.2.4.7.9.c.9.7.5.7.9.7.4.2.0...',bs:'0.0.4.2.0.0.5.5.'},
-{r:67,s:'MAJ',b:240,w:'square',m:'0.2.4.2.5.4.2.0.4.5.7.5.4.2.0.2.7.9.7.5.4.5.4.2.0.2.4.2.0.......',bs:'0.4.5.3.0.4.5.5.'},
-{r:62,s:'MAJ',b:260,w:'triangle',m:'4.4.5.4.2.0.2.4.5.5.7.5.4.2.0...7.7.9.7.5.4.5.7.9.9.b.9.7.5.4...',bs:'2.0.3.4.2.0.5.5.'},
-{r:57,s:'MIN',b:230,w:'triangle',m:'0.2.3.5.3.2.0...7.5.3.2.3.5.7...8.7.5.3.2.0.2...7.5.3.2.0.......',bs:'0.0.3.4.0.0.5.5.'},
-{r:64,s:'MAJ',b:210,w:'triangle',m:'0.4.7.4.9.7.4.2.0.4.7.4.b.9.7.4.2.5.9.5.7.4.2.0.2.4.2.0.4.2.0...',bs:'0.0.5.5.3.3.4.4.'},
-{r:67,s:'PEN',b:250,w:'square',m:'0.4.2.7.4.9.7.4.9.7.4.2.4.2.0...7.9.7.4.2.0.2.4.7.4.2.0.2.......',bs:'0.3.2.4.0.3.5.5.'},
-{r:65,s:'MAJ',b:260,w:'triangle',m:'0.0.2.4.4.2.4.5.7.5.4.2.0.2.4...9.9.7.5.4.2.4.5.7.5.4.2.0.......',bs:'0.0.5.3.0.0.4.5.'},
-{r:55,s:'MIN',b:280,w:'sawtooth',m:'0.0.c.0.0.0.7.0.3.3.a.3.5.5.c.5.0.0.c.0.0.0.7.0.f.f.e.c.a.a.c.a.',bs:'0.0.0.0.3.3.5.5.0.0.0.0.3.3.7.7.', bw:'square', bv: 0.35}
+{r:64,s:'PEN',b:220,w:'triangle',m:'0.2.4.7.9.7.4.2.5.7.9.7.4.2.0...0.2.4.7.9.c.9.7.5.7.9.7.4.2.0...0.2.4.7.9.7.4.2.7.9.c.9.7.4.2.4.0.2.4.7.9.c.9.7.9.7.5.2.4.0.....',bs:'0.0.4.2.0.0.5.5.'},
+{r:67,s:'MAJ',b:240,w:'square',m:'0.2.4.2.5.4.2.0.4.5.7.5.4.2.0.2.7.9.7.5.4.5.4.2.0.2.4.2.0.......0.2.4.2.5.4.2.0.7.9.7.5.4.5.4.2.7.9.7.5.4.5.4.2.5.7.5.4.2.0.....',bs:'0.4.5.3.0.4.5.5.'},
+{r:62,s:'MAJ',b:260,w:'triangle',m:'4.4.5.4.2.0.2.4.5.5.7.5.4.2.0...7.7.9.7.5.4.5.7.9.9.b.9.7.5.4...4.4.5.4.2.0.2.4.9.b.9.7.5.4.5.7.7.7.9.7.5.4.5.7.b.9.7.5.4.0.....',bs:'2.0.3.4.2.0.5.5.'},
+{r:60,s:'MIN',b:250,w:'triangle',m:'4.2.7...9.7.4...5.7.c...b.9.7...2.4.9...8.6.4...6.8.b.a.8.6.8...4.7.4.9.7.4.2...5.7.5.c.9.7.5...9.6.4.6.9.b.9.6.8.6.4.6.2.0.....',bs:'0.0.5.5.2.2.6.6.'},
+{r:64,s:'MAJ',b:210,w:'triangle',m:'0.4.7.4.9.7.4.2.0.4.7.4.b.9.7.4.2.5.9.5.7.4.2.0.2.4.2.0.4.2.0...0.4.7.4.9.7.4.2.b.9.7.4.5.7.4.2.2.5.9.5.7.4.2.0.5.7.9.7.4.0.....',bs:'0.0.5.5.3.3.4.4.'},
+{r:67,s:'PEN',b:250,w:'square',m:'0.4.2.7.4.9.7.4.9.7.4.2.4.2.0...7.9.7.4.2.0.2.4.7.4.2.0.2.......0.4.2.7.4.9.7.4.7.9.c.9.7.9.7.4.7.9.7.4.2.0.2.4.9.7.4.2.4.0.....',bs:'0.3.2.4.0.3.5.5.'},
+{r:65,s:'MAJ',b:260,w:'triangle',m:'0.0.2.4.4.2.4.5.7.5.4.2.0.2.4...9.9.7.5.4.2.4.5.7.5.4.2.0.......0.0.2.4.4.2.4.5.7.9.b.9.7.5.4.5.9.9.7.5.4.2.4.5.9.7.5.4.2.0.....',bs:'0.0.5.3.0.0.4.5.'},
+{r:55,s:'MIN',b:280,w:'sawtooth',m:'0.0.c.0.0.0.7.0.3.3.a.3.5.5.c.5.0.0.c.0.0.0.7.0.f.f.e.c.a.a.c.a.0.0.c.0.0.0.7.0.a.8.7.5.5.a.8.c.0.0.c.0.0.0.7.0.a.8.7.5.3.0.....',bs:'0.0.0.0.3.3.5.5.0.0.0.0.3.3.7.7.', bw:'square', bv: 0.35}
 ];
 
 let mg,cur=-1,mFade=1,mstep=0,mnext=0,muted=false;
@@ -331,33 +331,58 @@ function mInit(){try{if(!ac)ac=new AudioContext();if(!mg){mg=ac.createGain();mg.
 function mus(i){cur=i;mstep=0;mnext=0}
 function nt(T,d,o){const s=SC[T.s];return T.r+s[d%s.length]+12*Math.floor(d/s.length)+(o||0)}
 
-function note(m,t0,d,w,v){
- const f=440*Math.pow(2,(m-69-12)/12);
- const o=ac.createOscillator(),g=ac.createGain();
- o.type=w; o.frequency.value=f;
- let v1=(w==='triangle'||w==='sine'?v*2.5:v)*mFade;
- let v2=(w==='triangle'?v*1.5:(w==='sine'?v*1.5:v*0.3))*mFade;
- g.gain.setValueAtTime(0,t0);
- g.gain.linearRampToValueAtTime(v1,t0+0.05);
- g.gain.exponentialRampToValueAtTime(0.0001,t0+d);
- o.connect(g);g.connect(mg);o.start(t0);o.stop(t0+d+0.05);
- const o2=ac.createOscillator(),g2=ac.createGain();
- o2.type='sine'; o2.frequency.value=f*(w==='triangle'?2:0.5);
- g2.gain.setValueAtTime(0,t0);
- g2.gain.linearRampToValueAtTime(v2,t0+0.05);
- g2.gain.exponentialRampToValueAtTime(0.0001,t0+d);
- o2.connect(g2);g2.connect(mg);o2.start(t0);o2.stop(t0+d+0.05);
+// Музыка в духе NES / Genesis: импульсные волны, два голоса, арпеджио, треугольный бас, шумовые барабаны и эхо
+let mb,dl,nz,PW={};
+function bus(){if(mb)return;mb=ac.createGain();mb.gain.value=.85;mb.connect(mg);
+  dl=ac.createDelay(1);const fb=ac.createGain(),lp=ac.createBiquadFilter(),wet=ac.createGain(),send=ac.createGain();
+  fb.gain.value=.28;lp.type='lowpass';lp.frequency.value=2600;wet.gain.value=.3;
+  dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(wet);wet.connect(mb); /* эхо идёт через общий регулятор и гаснет вместе с музыкой */mb.echo=send;send.connect(dl);
+  nz=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()<.5?-1:1;
+  for(const duty of [.125,.25,.5]){const re=new Float32Array(32),im=new Float32Array(32);
+    for(let n=1;n<32;n++){re[n]=Math.sin(2*Math.PI*n*duty)/n;im[n]=(1-Math.cos(2*Math.PI*n*duty))/n}PW[duty]=ac.createPeriodicWave(re,im)}}
+// один голос: m — нота, w — 'triangle'/'sawtooth' или скважность импульса, pan — стерео, cents — расстройка
+function voice(m,t0,d,w,v,pan,cents,echo,vib){
+  const o=ac.createOscillator(),g=ac.createGain();
+  if(PW[w])o.setPeriodicWave(PW[w]);else o.type=w;
+  o.frequency.value=440*Math.pow(2,(m-69-12)/12);o.detune.value=cents||0;
+  if(vib){const l=ac.createOscillator(),a=ac.createGain();l.frequency.value=6;a.gain.setValueAtTime(0,t0);a.gain.linearRampToValueAtTime(12,t0+d);l.connect(a);a.connect(o.detune);l.start(t0);l.stop(t0+d+.05)}
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v*mFade,t0+.008);
+  g.gain.linearRampToValueAtTime(v*mFade*.65,t0+d*.5);g.gain.linearRampToValueAtTime(0,t0+d);
+  o.connect(g);let out=g;
+  if(pan&&ac.createStereoPanner){out=ac.createStereoPanner();out.pan.value=pan;g.connect(out)}
+  out.connect(mb);if(echo)out.connect(mb.echo);o.start(t0);o.stop(t0+d+.05);
+}
+function drum(kind,t0){
+  const g=ac.createGain();g.connect(mb);
+  if(kind==='kick'){const o=ac.createOscillator();o.type='triangle';o.frequency.setValueAtTime(150,t0);o.frequency.exponentialRampToValueAtTime(45,t0+.11);
+    g.gain.setValueAtTime(.34*mFade+.0001,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+.13);o.connect(g);o.start(t0);o.stop(t0+.15);return}
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),snare=kind==='snare',len=snare?.12:.035;
+  s.buffer=nz;f.type=snare?'bandpass':'highpass';f.frequency.value=snare?1800:7000;
+  g.gain.setValueAtTime((snare?.13:.035)*mFade+.0001,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+len);
+  s.connect(f);f.connect(g);s.start(t0,Math.random()*.5);s.stop(t0+len+.02);
 }
 
-function mtick(){if(!ac||!mg||ac.state!=='running'||muted||cur<0)return;const T=TR[cur%TR.length],sd=60/T.b/2;if(mnext<ac.currentTime)mnext=ac.currentTime+.05;
- if(st!=='play'&&st!=='splash')mFade=Math.max(0,mFade-0.05);else mFade=Math.min(1,mFade+0.05);while(mnext<ac.currentTime+.2){const i=mstep%T.m.length,c=T.m[i];if(c!=='.')note(nt(T,parseInt(c,16)),mnext,sd*.9,T.w,T.w==='square'?.15:.2);
-  if(i%4===0){const b=T.bs[(i/4)%T.bs.length];if(b!=='.')note(nt(T,parseInt(b,16),-24),mnext,sd*3.6,T.bw||'triangle',T.bv||.25)}mnext+=sd;mstep++}}
+function mtick(){if(!ac||!mg||ac.state!=='running'||muted||cur<0)return;bus();const T=TR[cur%TR.length],sd=60/T.b/2;dl.delayTime.value=Math.min(.95,sd*3);if(mnext<ac.currentTime)mnext=ac.currentTime+.05;
+  const on=st==='play';
+  if(mb.on!==on){mb.on=on;const g=mb.gain,t=ac.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(on?.85:0,t+(on?.05:.7))} // затухание всей музыки разом
+  if(!on)return; // новые ноты не берутся
+  mFade=Math.min(1,mFade+(cur===1?.025:.05));
+  while(mnext<ac.currentTime+.2){const n=T.m.length,i=mstep%n,up=(mstep/n|0)%2*2,c=T.m[i]; // вторая часть: та же тема чуть выше
+   if(c!=='.'){const m=nt(T,parseInt(c,16)+up),long=T.m[(i+1)%T.m.length]==='.',d=sd*(long?2.4:.95),w=T.w==='sawtooth'?'sawtooth':T.w==='square'?.5:.25;
+     voice(m,mnext,d,w,.17,-.25,-6,true,long);voice(m,mnext,d,.125,.08,.3,7,false,long)}
+   const b=T.bs[(i/4|0)%T.bs.length];
+   if(b!=='.'){const k=parseInt(b,16)+up,q=i%4;
+     if(q%2===0)voice(nt(T,k,q?-12:-24),mnext,sd*1.7,'triangle',.34)   // бас прыгает по октавам
+     voice(nt(T,k+[0,2,4,2][q],0),mnext,sd*.6,.125,.045,q%2?.55:-.55)} // арпеджио аккорда
+   if(i%8===0)drum('kick',mnext);else if(i%8===4)drum('snare',mnext);
+   if((up&&i>=16)||i%2===0)drum('hat',mnext); // во второй части тарелочка чаще
+   mnext+=sd;mstep++}}
 mInit();setInterval(mtick,60);
 ['pointerdown','keydown'].forEach(ev=>addEventListener(ev,mInit,true));
 function show(id){['splash','mode','over','win'].forEach(s=>$(s).hidden=s!==id)}
 function setSt(s){st=s;g.dataset.st=s}
 function newGame(){
- mInit();lives=3;tot=0;gameFrames=0;totalHurts=0;build();mus(1);show('');setSt('play');placeMu();beep(440);
+ mInit();lives=3;tot=0;gameFrames=0;totalHurts=0;build();mus(1);mFade=0;show('');setSt('play');placeMu();beep(440);
  setTimeout(() => { if($('rothint')) $('rothint').style.display='none'; }, 5000);
 }
 function act(){if(st==='splash'&&startLock)return;mInit();if(st==='fin'){if(Date.now()-finT<1000)return; // защита от случайного пропуска экрана с промокодом
@@ -422,7 +447,7 @@ function upd(){gameFrames++;const GK=L.moon?MOON_G:1,SK=Math.sqrt(GK);
   const s1=surf(p.x+2),s2=surf(p.x+8),sy=Math.min(s1==null?1e9:s1,s2==null?1e9:s2);
   if(sy<1e9&&oy<=sy+3&&(p.y+14>=sy||(wg&&sy-(p.y+14)<=3))){p.y=sy-14;p.vy=0;p.g=true;p.on=null}}
  if(p.g)p.cy=7;else if(p.cy>0)p.cy--;
- for(const q of MEL){if(q.gone>0){if(--q.gone===0)q.mt=0}else if(p.g&&p.stand===q){if(++q.mt>MELT_T*(easy?3:1)){q.gone=150;q.mt=0;p.g=false}}else if(q.mt>0)q.mt--} // сахарные кубики тают под ногами (MELT_T кадров) и через 2,5 с возвращаются
+ for(const q of MEL){if(q.gone>0){if(--q.gone===0)q.mt=0}else if(p.g&&p.stand===q){if(++q.mt>MELT_T*(easy?5:1)){q.gone=150;q.mt=0;p.g=false}}else if(q.mt>0)q.mt--} // сахарные кубики тают под ногами (MELT_T кадров) и через 2,5 с возвращаются
  if(!wg&&p.g){p.sq=6;for(let i=0;i<5;i++)pts.push({x:p.x+5,y:p.y+14,vx:(i-2)*.4,vy:-Math.random()*.6,l:14,c:'#fff'})}if(p.sq>0)p.sq--;if(p.inv>0)p.inv--;if(bn>0)bn--;
  if(easy&&p.g){const q=p.stand;if(q?!q.mv&&!q.melt&&!q.drop&&p.x+2>=q[0]&&p.x+8<=q[0]+q[2]:surf(p.x-4)!=null&&surf(p.x+14)!=null)p.safe=[p.x,p.y]} // точка возврата после падения
  if(p.y>(easy&&L.vert&&p.safe?Math.min(H+20,p.safe[1]+90):H+20))hurt(true);
@@ -859,7 +884,7 @@ function bgFall(){
  fWall(0);fWall(1)}
 function drawMelt(q){ // сахарный кубик: дрожит и уменьшается, если стоять; растаяв, исчезает без следа
  if(q.gone>0)return;
- const w=q[2],y=Math.round(q[1]),m=Math.min(1,q.mt/MELT_T),sh=q.mt>0?Math.round(Math.sin(t*1.7)*(m>.5?1.5:.8)):0,a=Math.round(q[0])+sh;
+ const w=q[2],y=Math.round(q[1]),m=Math.min(1,q.mt/(MELT_T*(easy?5:1))),sh=q.mt>0?Math.round(Math.sin(t*1.7)*(m>.5?1.5:.8)):0,a=Math.round(q[0])+sh;
  const hh=Math.max(3,7-Math.floor(m*4)),n=Math.max(1,Math.round(w/10)); // n одинаковых кубиков на всю длину, крайний не обрезается
  for(let i=0;i<n;i++){const x0=a+Math.round(i*w/n),x1=a+Math.round((i+1)*w/n),cw=x1-x0;
   x.fillStyle='#b9a58f';x.fillRect(x0,y-1,cw,hh+1);
@@ -913,7 +938,7 @@ function draw(){
   // Свой торт на каждом уровне: ярусы [ширина, высота, бисквит, крем, прослойка], отделка и украшение
    const CK=[
     {o:'drip',top:'candles',t:[[44,18,'#f2b86f',L.gc,'#fff1d0'],[32,10,'#f7a8b8','#e0556b','#ffe1e8'],[22,8,'#ffe05c','#fff','#fff7c2']]}, // луг: три этажа
-    {o:'whip',top:'cherry',t:[[44,18,'#e8a04f','#fff4e6','#c8742e'],[30,12,'#ffb199','#fff4e6','#ff86b3']]},                               // закат: взбитые сливки
+    {o:'whip',top:'cherry',t:[[48,23,'#e8a04f','#fff4e6','#c8742e'],[34,17,'#ffb199','#fff4e6','#ff86b3']]},                               // закат: взбитые сливки
     {o:'drip',top:'berries',t:[[50,32,'#7a4a32','#3b2016','#d89bff']]},                                                                    // ночь: один высокий шоколадный
     {o:'whip',top:'swirl',t:[[44,17,'#fff3e0','#fff','#f7a8b8'],[34,10,'#ffe3d3','#fff','#e0556b'],[22,8,'#fff3e0','#fff','#f7a8b8']]},     // водопад: сливочный
     {o:'dome',top:'snow',t:[[50,40,'#a8ead8','#fff','#4f9d8c']]},                                                                          // лёд: гладкий купол
@@ -953,7 +978,9 @@ function draw(){
      [[7,-12],[36,-21],[12,-23],[29,-30],[4,-19],[38,-9]].forEach(([a,b])=>{ov(gx+a+1,GY+b,1,3,'#fff');ov(gx+a,GY+b+1,3,1,'#fff')});
      [-1,7,35,43].forEach((a,k)=>{puff(gx+a,GY-4,'#fff');if(k%3===0)cherry(gx+a,GY-8)})}
    else if(CK.top==='honey'){[[-9,-7],[-1,-7],[-5,-12]].forEach(([a,b])=>{box(mid+a+1,topY+b,5,5,'#f2b630');ov(mid+a+3,topY+b+2,1,1,'#9a6a14')});
-     const bz=Math.round(Math.sin(t/8)*2);box(mid+9,topY-9+bz,6,4,'#ffd84a');ov(mid+11,topY-9+bz,1,4,INK);ov(mid+9,topY-12+bz,3,2,'#fff')}
+     const bz=Math.round(Math.sin(t/8)*2);const BEE=['.....kk..kk..','....kwwkkwwk.','....kwwwwwwk.','..k..kwwwwk..','...kkkkkkkk..','..kyyykykykk.','.kykyykykykyk','.kyyyykykykkk','..kyyykykyk..','...kkkkkkk...'],
+       BC={k:INK,w:(t%6<3?'#fff':'#dff4ff'),y:'#ffd21f'}; // пчела: крылья, усик, полоски и жало
+     BEE.forEach((r,j)=>[...r].forEach((c,i)=>{if(BC[c])ov(mid+11+i,topY-13+bz+j,1,1,BC[c])}))}
    else{box(mid-4,topY-11,8,8,'#ffd84a');ov(mid-3,topY-10,3,2,'#fff3a0');box(mid-9,topY-7,18,1,'#ff9be0');
      [[8,-12],[30,-9],[20,-27],[13,-32]].forEach(([a,b])=>{ov(gx+a,GY+b,1,3,'#fff');ov(gx+a-1,GY+b+1,3,1,'#fff')})}
 
