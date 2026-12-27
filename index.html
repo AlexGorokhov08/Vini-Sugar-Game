@@ -118,7 +118,7 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
   
 </div>
 <div class="scr" id="splash">
-  <div class="sp-art"><img id="splashimg" alt="Vini Sugar" src="splash-bg.webp?v=1"><canvas id="splashfx" width="2400" height="1018"></canvas></div>
+  <div class="sp-art"><img id="splashimg" alt="Vini Sugar" src="splash-bg.webp?v=2"><canvas id="splashfx" width="2400" height="1018"></canvas></div>
   <div class="sp-txt">
     <div class="go" id="gotag">Собирай сладости и избегай опасности</div>
     <div class="go" id="gostart">Нажми на экран, чтобы играть</div>
@@ -1163,7 +1163,7 @@ document.body.addEventListener('click',mInit);document.body.addEventListener('to
 // Анимация заставки: поварёнок, звёздочки, посыпка, сердечки. Работает, только пока заставка на экране.
 (()=>{
 const scr=document.getElementById('splash'),g=document.getElementById('splashfx').getContext('2d'),girl=new Image();
-girl.src='splash-girl.webp?v=1';
+girl.src='splash-girl.webp?v=2';
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const R=(a,b)=>a+Math.random()*(b-a),col=['#c0503a','#e08a3c','#8a3b22','#f2c14e','#e9808a'];
 const bits=Array.from({length:45},()=>({x:R(0,2400),y:R(0,1018),v:R(40,100),c:col[R(0,5)|0],p:R(0,6)}));
