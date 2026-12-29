@@ -51,7 +51,7 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
 .top-btn:active{transform:translateY(var(--u,2px));box-shadow:0 0 0 var(--ink);}
 #mu.off{background:var(--pink);text-decoration:line-through;}
 #mu{font-size:2.6cqw;-webkit-text-stroke:.1cqw var(--ink);padding:0;}
-#tc button.on{background:#ffd84a;opacity:1;transform:translateY(4px);box-shadow:0 0 0 var(--ink)}
+#tc button.on{transform:translateY(4px);box-shadow:0 0 0 var(--ink)}
 @media (prefers-reduced-motion:reduce){#splash img,#splash .go{animation:none}}
 
 .logo-box{aspect-ratio:1;display:flex;align-items:center;justify-content:center;overflow:hidden;}
@@ -113,6 +113,13 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
 .next,#wh{background:#fff;border:.5cqw solid var(--ink);box-shadow:.7cqw .7cqw 0 var(--ink);padding:1.4cqw 2.6cqw;font-size:2.3cqw;line-height:1.4;opacity:1;cursor:pointer}
 #toeasy{font-size:1.5cqw;padding:.6cqw 1.2cqw;border-width:2px;box-shadow:.4cqw .4cqw 0 var(--ink)}
 @media (orientation:portrait){.next,#wh{font-size:4.2cqw;padding:3.4cqw 4cqw;border-width:3px}#toeasy{font-size:3cqw;padding:1.8cqw 3cqw}}
+*{-webkit-tap-highlight-color:transparent}
+#g{-webkit-user-select:none;user-select:none}
+#over,#win{cursor:default}
+.next,#wh{font-size:2.8cqw;padding:2cqw 4cqw;touch-action:manipulation}
+@media (orientation:portrait){.next,#wh{font-size:4.6cqw;padding:4.4cqw 5cqw}}
+.dif,.next,#wh,#pc button{transition:transform .08s,box-shadow .08s}
+.dif.down,.next.down,#wh.down,#pc button.down,.top-btn.down{transform:translateY(.6cqw)!important;box-shadow:0 0 0 var(--ink)!important}
 </style><script async src="https://telegram.org/js/telegram-web-app.js" onerror="window.__tgErr=1;window.tgFB&&tgFB()" onload="try{Telegram.WebApp.ready();Telegram.WebApp.expand();window.tgReady&&tgReady()}catch(e){}"></script>
 </head><body>
 <div id="g" data-st="splash">
@@ -130,7 +137,7 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
   
 </div>
 <div class="scr sm" id="mode" hidden><div class="logo-box"><img alt="Vini Sugar" src="logo.png"></div><div>Как будем играть?</div><div id="dz"><button class="dif" id="easy">Полегче</button><button class="dif" id="hard">Поинтереснее</button></div><div class="hint">Полегче: жизни не заканчиваются</div></div>
-<div class="scr sm" id="over" hidden><div class="logo-box"><img alt="Vini Sugar" src="logo.png"></div><h2>Не вышло!</h2><div class="next">Нажми, чтобы начать уровень заново</div><button class="dif" id="toeasy">Продолжить полегче</button></div>
+<div class="scr sm" id="over" hidden><div class="logo-box"><img alt="Vini Sugar" src="logo.png"></div><h2>Не вышло!</h2><div class="next" role="button">Начать уровень заново</div><button class="dif" id="toeasy">Продолжить полегче</button></div>
 <div class="scr sm" id="win" hidden><div class="logo-box"><img alt="Vini Sugar" src="logo.png"></div><h2 id="wt"></h2><div id="ws"></div><div id="pc" hidden><div>Промокод на скидку 10% на один следующий заказ</div><b id="pcd"></b><button id="pcb">Скопировать</button></div><div class="hint" id="wh"></div></div>
 </div>
 <div id="rothint"><svg viewBox="0 0 36 15"><path fill-rule="evenodd" d="M0,2 h7 v11 h-7 z M1,3 h5 v9 h-5 z M3,11 h1 v1 h-1 z M25,4 h11 v7 h-11 z M26,5 h9 v5 h-9 z M33,7 h1 v1 h-1 z M12,7 h6 v-2 h1 v1 h1 v1 h1 v1 h-1 v1 h-1 v1 h-1 v-2 h-6 z"/></svg><span>Поверните телефон набок</span></div>
@@ -424,7 +431,7 @@ function newGame(){
  setTimeout(() => { if($('rothint')) $('rothint').style.display='none'; }, 5000);
 }
 function act(){if(st==='splash'&&startLock)return;mInit();if(st==='fin'){if(Date.now()-finT<1000)return; // защита от случайного пропуска экрана с промокодом
-  setSt('fin2');$('win').classList.remove('pcv');$('pc').hidden=true;$('ws').innerHTML='';$('wt').textContent=easy?'Теперь попробуй поинтереснее':'Сыграем ещё?';$('wh').textContent='Нажми, чтобы сыграть ещё раз';return}
+  setSt('fin2');$('win').classList.remove('pcv');$('pc').hidden=true;$('ws').innerHTML='';$('wt').textContent=easy?'Теперь попробуй поинтереснее':'Сыграем ещё?';$('wh').textContent='Сыграть ещё раз';return}
  if(st==='nxt'){lv++;build();mus(lv+1);show('');setSt('play');beep(440)}else if(st==='over'){lives=3;build(1);show('');setSt('play');beep(440)}else if(st!=='play'){if($('mode').hidden){show('mode');$('easy').focus()}else pick(document.activeElement!==$('hard'))}}
 let picking=false;
 // Отчёт о каждом прохождении в Google Apps Script
@@ -435,7 +442,7 @@ function report(d){try{const w=window.Telegram&&Telegram.WebApp;
 function pick(e){if(picking)return;picking=true;mInit();const b=$(e?'easy':'hard');b.classList.add('press');beep(660,.08);
  setTimeout(()=>{b.classList.remove('press');picking=false;easy=e;lv=0;newGame()},320)} // пауза, чтобы было видно нажатие
 for(const[id,e]of[['easy',true],['hard',false]])$(id).addEventListener('pointerdown',ev=>{ev.preventDefault();pick(e)});
-$('toeasy').addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();easy=true;act();placeMu()});
+$('toeasy').addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();setTimeout(()=>{if(st!=='over')return;easy=true;act();placeMu()},140)});
 const DROP_T=24; // сколько кадров платформа трясётся перед падением (60 кадров = 1 с), было 60
 function hurt(fall){if(!easy)lives--;totalHurts++;beep(150,.25);if(lives<=0){fails++;$('toeasy').hidden=fails<5;setSt('over');show('over');return}
  if(fall){p.x=L.G.filter(a=>a[0]<=p.x).pop()[0]+10;p.y=60;p.vy=0;if(easy&&p.safe){p.x=p.safe[0];p.y=p.safe[1]}p.vx=0;p.on=null}else p.vy=-4*(L.moon?Math.sqrt(MOON_G):1);p.inv=90;
@@ -454,7 +461,7 @@ function fin(){tot+=score;CNT[lv]=items.length;const last=lv>=LV.length-1;setSt(
  finT=Date.now();
   if(last)report({easy,secs,hurts:totalHurts,got:tot,total:mx});
   $('wt').textContent=last?'Все уровни пройдены!':'Уровень '+(lv+1)+' пройден!';
- $('wh').textContent=last?'Нажми, чтобы продолжить':'Нажми, чтобы идти дальше';show('win');beep(660,.3)}
+ $('wh').textContent='Продолжить';show('win');beep(660,.3)}
 
 const fx=f=>{if(!L.mv)return f.x;const lo=f.minX,D=f.maxX-f.minX;if(D<=2)return lo;const v=L.mv/(L.fd||25)*(easy?.35:.64),u=(((t*v+f.u0)%(2*D))+2*D)%(2*D);return lo+(u<=D?u:2*D-u)}; // огонёк ходит по всему отрезку от края до края
 function fY(a){let y=surf(a);P.forEach(q=>{if(a>=q[0]&&a<=q[0]+q[2]&&q[1]>GY)y=q[1];});return y??GY;}
@@ -1234,7 +1241,12 @@ const RBM={bl:'l',br:'r',bj:'j'};
 function hT(e){if(e.cancelable)e.preventDefault();['l','r','j'].forEach(k=>K[k]=0);['bl','br','bj'].forEach(id=>$(id).classList.remove('on'));for(let i=0;i<e.touches.length;i++){const el=document.elementFromPoint(e.touches[i].clientX,e.touches[i].clientY);if(el&&RBM[el.id]){K[RBM[el.id]]=1;el.classList.add('on');}}}
 ['touchstart','touchmove','touchend','touchcancel'].forEach(ev=>$('tc').addEventListener(ev,hT,{passive:false}));
 [['bl','l'],['br','r'],['bj','j']].forEach(([id,m])=>{const b=$(id);b.addEventListener('mousedown',e=>{e.preventDefault();K[m]=1;b.classList.add('on')});['mouseup','mouseleave'].forEach(ev=>b.addEventListener(ev,()=>{K[m]=0;b.classList.remove('on')}))});
-['splash','over','win'].forEach(id=>$(id).addEventListener('pointerdown',act));
+$('splash').addEventListener('pointerdown',act);
+{const lift=()=>document.querySelectorAll('.down').forEach(b=>setTimeout(()=>b.classList.remove('down'),130));
+ addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('.dif,.next,#wh,#pc button,.top-btn');if(b)b.classList.add('down')},true);
+ ['pointerup','pointercancel'].forEach(ev=>addEventListener(ev,lift,true))}
+let goBusy=false;function goAfterPress(){if(goBusy)return;goBusy=true;const was=st;setTimeout(()=>{goBusy=false;if(st===was)act()},140)}
+[document.querySelector('#over .next'),$('wh')].forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();mInit();goAfterPress()}));
 $('pc').addEventListener('pointerdown',e=>e.stopPropagation());
 $('pcb').addEventListener('click',()=>{const url='https://t.me/'+PROMO_BOT+'?start=win';try{const t=tgw();if(t&&t.openTelegramLink)t.openTelegramLink(url);else window.open(url,'_blank')}catch(e){window.open(url,'_blank')}$('pcb').textContent='Открыть чат с ботом'});
 $('rothint').addEventListener('pointerdown',()=>{$('rothint').style.display='none'});
@@ -1286,7 +1298,7 @@ function tryFs(){if(fsDone||startLock||!isDesk())return;if(inTg()&&!tgFull()&&!i
  try{const t=tgFull();if(t)t.requestFullscreen();else{const el=document.documentElement,rq=el.requestFullscreen||el.webkitRequestFullscreen;if(rq){const r=rq.call(el);if(r&&r.catch)r.catch(()=>{})}}}catch(e){}}
 ['pointerdown','pointerup','click','keydown'].forEach(ev=>addEventListener(ev,tryFs,true));
 // Нажатие вне игрового поля (по полям вокруг) тоже запускает игру на экранах заставки/паузы
-addEventListener('pointerdown',e=>{if((e.target===document.body||e.target===document.documentElement)&&st!=='play')act()});
+addEventListener('pointerdown',e=>{if((e.target===document.body||e.target===document.documentElement)&&st==='splash')act()});
 addEventListener('resize',fit);setInterval(fit,700);fit();
 function fitBurst(){fit();[60,200,450,900,1600].forEach(d=>setTimeout(fit,d))}
 addEventListener('orientationchange',fitBurst);
