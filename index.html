@@ -296,7 +296,7 @@ function buildV(retry){
  items=ITEMS.map(a=>({t:a[0],x:a[1],y:a[2],on:1}));
  p={x:L.x0+14,y:60,vx:0,vy:0,g:false,f:1,inv:0};score=0;pts=[];bn=retry?60:150;cam=(L.w-W)/2;cy=0;camT=0;window.SBF=new Set();window.BF=[];window.Swarms={};
 }
-function build(retry){L=LV[lv];MEL=[];if(L.vert){buildV(retry);return}P=L.pl.map(a=>[a[0],GY-PH[a[1]-1],a[2]]);MP=[];HL=[];
+function build(retry){GCH=null;L=LV[lv];MEL=[];if(L.vert){buildV(retry);return}P=L.pl.map(a=>[a[0],GY-PH[a[1]-1],a[2]]);MP=[];HL=[];
  L.G.forEach((a,i)=>{const s0=a[0],l=a[1],e=i===L.G.length-1?130:30;if(l>=140){const w=Math.min(90,l-40),b=s0+(i?14:30);HL.push([b,b+w,[12,14,10][i%3]]);if(l>=300){const w2=Math.min(90,l-200);HL.push([s0+l-e-w2,s0+l-e,[10,12,14][i%3]])}}});
    relief();
 (L.mp||[]).forEach(a=>{const q=[a[0],GY-(PH[a[1]-1]||0),a[2]];q.mv=1;q.x0=q[0];q.y0=q[1];q.ax=a[3];q.ay=a[4];q.sp=a[5];q.dx=0;q.dy=0;q.drop=a[6]||0;q.dT=0;q.dV=0;P.push(q);MP.push(q)});
@@ -391,6 +391,8 @@ function drum(kind,t0){
   const g=ac.createGain();g.connect(mb);
   if(kind==='kick'){const o=ac.createOscillator();o.type='triangle';o.frequency.setValueAtTime(150,t0);o.frequency.exponentialRampToValueAtTime(45,t0+.11);
     g.gain.setValueAtTime(.34*mFade+.0001,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+.13);o.connect(g);o.start(t0);o.stop(t0+.15);return}
+  if(kind==='tom'){const o=ac.createOscillator();o.type='sine';o.frequency.setValueAtTime(230,t0);o.frequency.exponentialRampToValueAtTime(120,t0+.12);
+    g.gain.setValueAtTime(.11*mFade+.0001,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+.14);o.connect(g);o.start(t0);o.stop(t0+.16);return}
   const s=ac.createBufferSource(),f=ac.createBiquadFilter(),snare=kind==='snare',len=snare?.12:.035;
   s.buffer=nz;f.type=snare?'bandpass':'highpass';f.frequency.value=snare?1800:7000;
   g.gain.setValueAtTime((snare?.13:.035)*mFade+.0001,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+len);
@@ -404,12 +406,13 @@ function mtick(){if(!ac||!mg||ac.state!=='running'||muted||cur<0)return;bus();co
   mFade=Math.min(1,mFade+(cur===1?.025:.05));
   while(mnext<ac.currentTime+.2){const n=T.m.length,i=mstep%n,up=(mstep/n|0)%2*2,c=T.m[i]; // вторая часть: та же тема чуть выше
    if(c!=='.'){const m=nt(T,parseInt(c,16)+up),long=T.m[(i+1)%T.m.length]==='.',d=sd*(long?2.4:.95),w=T.w==='sawtooth'?'sawtooth':T.w==='square'?.5:.25;
-     voice(m,mnext,d,w,.17,-.25,-6,true,long);voice(m,mnext,d,.125,.08,.3,7,false,long)}
+     voice(m,mnext,d,w,.17,-.25,-6,true,long);voice(m,mnext,d,.125,.08,.3,7,false,long);}
    const b=T.bs[(i/4|0)%T.bs.length];
    if(b!=='.'){const k=parseInt(b,16)+up,q=i%4;
      if(q%2===0)voice(nt(T,k,q?-12:-24),mnext,sd*1.7,'triangle',.34)   // бас прыгает по октавам
      voice(nt(T,k+[0,2,4,2][q],0),mnext,sd*.6,.125,.045,q%2?.55:-.55)} // арпеджио аккорда
    if(i%8===0)drum('kick',mnext);else if(i%8===4)drum('snare',mnext);
+   if(i%16===10)drum('kick',mnext);if(i%16===15)drum('snare',mnext);if(up&&i%4===2)drum('tom',mnext); // немного ударных
    if((up&&i>=16)||i%2===0)drum('hat',mnext); // во второй части тарелочка чаще
    mnext+=sd;mstep++}}
 mInit();setInterval(mtick,60);
@@ -569,6 +572,23 @@ function drawFlame(f,a,fy){ // язык тянется против движен
  const im=flameImg(Math.floor((t+a)/5)%4),st=1+Math.sin(t/4+a*.7)*.07,H=12*st,base=fy+10;
  const g=16+Math.sin(t/3+a)*2;x.globalAlpha=.55;x.drawImage(glow(),a+4-g/2,base-5-g/2,g,g);x.globalAlpha=1;
  for(let r=0;r<im.height;r++){const up=1-r/(im.height-1),dx=Math.round(((f.s||0)*up*up+Math.sin(t/3+r*.45+a)*.8*up)*2)/2;x.drawImage(im,0,r,im.width,1,a-2+dx,base-H+r*H/im.height,12,H/im.height+.5)}}
+let GCH=null;const GT=128,GTOP=56;
+function groundPaint(c0,c1){
+   for(const a of L.G){const s0=Math.max(a[0],c0),e0=Math.min(a[0]+a[1],c1);
+   for(let c=s0;c<e0;c++){const y=GY-Math.round(hh(c)),edge=c===a[0]||c===a[0]+a[1]-1;
+    x.fillStyle=L.gd;x.fillRect(c,y-1,1,1);x.fillStyle=L.gt;x.fillRect(c,y,1,3);x.fillStyle=L.gd;x.fillRect(c,y+3,1,1);x.fillStyle=L.gs;x.fillRect(c,y+4,1,H-y);
+    if(edge){x.fillStyle=L.gd;x.fillRect(c,y-1,1,H)}
+    else{x.fillStyle='rgba(0,0,0,.13)';for(let r=(((y+8)>>3)<<3)+8;r<H;r+=8)if(((c-a[0]-((r>>3)%2)*6)%12+12)%12<2)x.fillRect(c,r,1,2)}}
+       for(let c=s0;c<e0;c++){const y=GY-Math.round(hh(c));x.fillStyle='rgba(255,255,255,.4)';x.fillRect(c,y,1,1);x.fillStyle='rgba(20,0,30,.14)';x.fillRect(c,y+4,1,3);x.fillRect(c,y+16,1,H);x.fillRect(c,y+28,1,H);if(!L.ice&&bhash(c*5)%3===0){x.fillStyle=L.gt;x.fillRect(c,y-2,1,2)}}
+    for(let b=a[0]+3;b<a[0]+a[1]-3;b+=14){if(L.ice||b<c0-3||b>c1+3)continue;const h=bhash(b*13),y=GY-Math.round(hh(b)),col=L.f[h%3];
+     x.fillStyle=L.gd;[[0,2.5],[1,3.5],[2,2]].forEach(([d,n])=>x.fillRect(b+d,y-n+.5,.5,n));
+     if(h%3===0){x.fillStyle=col;x.fillRect(b-1,y-4,1,1);x.fillRect(b+1,y-4,1,1);x.fillRect(b,y-5,1,1);x.fillRect(b,y-3,1,1);x.fillStyle='#fff';x.fillRect(b,y-4,1,1)}
+     }
+    for(let b=a[0]+9;b<a[0]+a[1]-9;b+=17){if(b<c0-8||b>c1+8)continue;const h=bhash(b),r=3+h%3,v=GY-Math.round(hh(b))+12+(h>>>4)%14;
+     poly('rgba(0,0,0,.28)',[[b-r,v+1],[b,v-r+2],[b+r+1,v],[b+r-1,v+r],[b-r+2,v+r]]);poly('rgba(255,255,255,.28)',[[b-r,v+1],[b,v-r+2],[b+r+1,v],[b,v+1]])}
+    for(let b=a[0]+10;b<a[0]+a[1]-6;b+=22)if(!L.ice&&b>=c0-3&&b<c1+3&&!FLM.some(f=>Math.abs(f-b)<14)){const y=GY-Math.round(hh(b));if((b/22|0)%2)continue;x.fillStyle=L.gd;x.fillRect(b,y-3,.5,3);x.fillStyle=L.f[(b/22|0)%3];[[-1,-4],[.5,-4],[-.25,-4.75],[-.25,-3.25]].forEach(([u,v])=>x.fillRect(b+u,y+v,1,1));x.fillStyle='#fff';x.fillRect(b-.25,y-4,1,1)}}}
+function drawGround(){if(!GCH){GCH=[];const to=Math.max(L.w,...L.G.map(a=>a[0]+a[1]));for(let u=0;u<to;u+=GT)GCH.push(art(GT,H-GTOP,()=>{x.translate(-u,-GTOP);groundPaint(u,u+GT)}))}
+ const from=L.vert?0:cam;for(let k=Math.max(0,Math.floor(from/GT));k<GCH.length&&k*GT<from+W+2;k++)x.drawImage(GCH[k],k*GT,GTOP,GT,H-GTOP)}
 function poly(col,a){x.fillStyle=col;x.beginPath();a.forEach(([u,v],i)=>i?x.lineTo(u,v):x.moveTo(u,v));x.closePath();x.fill()}
 const BC=document.createElement('canvas'),bx=BC.getContext('2d');
 function bhash(n){n=(n^61)^(n>>>16);n=Math.imul(n,9)>>>0;n^=n>>>4;n=Math.imul(n,0x27d4eb2d)>>>0;n^=n>>>15;return n>>>0}
@@ -1077,19 +1097,7 @@ function draw(){
  {const c0=Math.floor(cam)-1,c1=c0+W+3;
   if(!L.vert){const gr=x.createLinearGradient(0,GY-4,0,GY+30);gr.addColorStop(0,'rgba(25,8,40,0)');gr.addColorStop(.45,'rgba(25,8,40,.5)');gr.addColorStop(1,'rgba(20,4,30,.92)');x.fillStyle=gr;
      L.G.forEach((g,i)=>{const n=L.G[i+1];if(!n)return;const from=g[0]+g[1],w=n[0]-from;if(w>0)x.fillRect(from,GY-4,w,H-GY+4)})}
-   for(const a of L.G){const s0=Math.max(a[0],c0),e0=Math.min(a[0]+a[1],c1);
-   for(let c=s0;c<e0;c++){const y=GY-Math.round(hh(c)),edge=c===a[0]||c===a[0]+a[1]-1;
-    x.fillStyle=L.gd;x.fillRect(c,y-1,1,1);x.fillStyle=L.gt;x.fillRect(c,y,1,3);x.fillStyle=L.gd;x.fillRect(c,y+3,1,1);x.fillStyle=L.gs;x.fillRect(c,y+4,1,H-y);
-    if(edge){x.fillStyle=L.gd;x.fillRect(c,y-1,1,H)}
-    else{x.fillStyle='rgba(0,0,0,.13)';for(let r=(((y+8)>>3)<<3)+8;r<H;r+=8)if(((c-a[0]-((r>>3)%2)*6)%12+12)%12<2)x.fillRect(c,r,1,2)}}
-       for(let c=s0;c<e0;c++){const y=GY-Math.round(hh(c));x.fillStyle='rgba(255,255,255,.4)';x.fillRect(c,y,1,1);x.fillStyle='rgba(20,0,30,.14)';x.fillRect(c,y+4,1,3);x.fillRect(c,y+16,1,H);x.fillRect(c,y+28,1,H);if(!L.ice&&bhash(c*5)%3===0){x.fillStyle=L.gt;x.fillRect(c,y-2,1,2)}}
-    for(let b=a[0]+3;b<a[0]+a[1]-3;b+=14){if(L.ice||b<c0||b>c1)continue;const h=bhash(b*13),y=GY-Math.round(hh(b)),col=L.f[h%3];
-     x.fillStyle=L.gd;[[0,2.5],[1,3.5],[2,2]].forEach(([d,n])=>x.fillRect(b+d,y-n+.5,.5,n));
-     if(h%3===0){x.fillStyle=col;x.fillRect(b-1,y-4,1,1);x.fillRect(b+1,y-4,1,1);x.fillRect(b,y-5,1,1);x.fillRect(b,y-3,1,1);x.fillStyle='#fff';x.fillRect(b,y-4,1,1)}
-     }
-    for(let b=a[0]+9;b<a[0]+a[1]-9;b+=17){if(b<c0-8||b>c1+8)continue;const h=bhash(b),r=3+h%3,v=GY-Math.round(hh(b))+12+(h>>>4)%14;
-     poly('rgba(0,0,0,.28)',[[b-r,v+1],[b,v-r+2],[b+r+1,v],[b+r-1,v+r],[b-r+2,v+r]]);poly('rgba(255,255,255,.28)',[[b-r,v+1],[b,v-r+2],[b+r+1,v],[b,v+1]])}
-    for(let b=a[0]+10;b<a[0]+a[1]-6;b+=22)if(!L.ice&&b>=c0&&b<c1&&!FLM.some(f=>Math.abs(f-b)<14)){const y=GY-Math.round(hh(b));if((b/22|0)%2)continue;x.fillStyle=L.gd;x.fillRect(b,y-3,.5,3);x.fillStyle=L.f[(b/22|0)%3];[[-1,-4],[.5,-4],[-.25,-4.75],[-.25,-3.25]].forEach(([u,v])=>x.fillRect(b+u,y+v,1,1));x.fillStyle='#fff';x.fillRect(b-.25,y-4,1,1)}}}
+   drawGround()}
  const gx=L.vert?L.gx:L.w-88,GYc=L.vert?L.top:GY,R=gx+88;x.save();x.translate(0,GYc-GY);x.save();
   /* Финальный торт (рисуется сразу в нужном размере, без масштабирования, поэтому пиксели чёткие):
      три яруса, каждый стоит на предыдущем (виден верх нижнего яруса уступом),
@@ -1158,7 +1166,7 @@ function draw(){
      x.fillStyle='#3b2430';x.fillRect(gx+18,GY-10,7,10);
      if(door){x.globalAlpha=door;x.fillStyle='#ffb84d';x.fillRect(gx+18,GY-10,7,10);x.fillStyle='#ffdc85';x.fillRect(gx+19,GY-8,5,8);x.fillStyle='#fff4c4';x.fillRect(gx+20,GY-5,3,5);
        poly('rgba(255,225,140,.35)',[[gx+18,GY],[gx+25,GY],[gx+30,GY+4],[gx+13,GY+4]]);disc(gx+21.5,GY-5,9,'rgba(255,215,120,.16)');x.globalAlpha=1}
-     const dw=7*(1-door*.75);x.fillStyle='#7a4a2c';if(door)x.fillRect(gx+18,GY-10,dw,10);else{x.fillStyle='#3b2430';x.fillRect(gx+18,GY-10,7,10)}
+     const dw=7*(1-door*.75);x.fillStyle='#3b2430';x.fillRect(gx+18,GY-10,dw,10);
      x.fillStyle='#ffe0a0';x.fillRect(gx+18+dw-2,GY-6,1,1)}
 
   // Тонкая стрелка с чёрным абрисом, направленная в правый верхний угол двери.
@@ -1208,6 +1216,14 @@ function snap(){PV=[];if(!p)return;PV.push([p,'x',p.x],[p,'y',p.y]);for(const q 
 function smoothDraw(k){const real=[];for(const[o,n,was]of PV){const now=o?o[n]:cy,v=Math.abs(now-was)<20?was+(now-was)*k:now;real.push(now);if(o)o[n]=v;else cy=v}
  draw();PV.forEach(([o,n],i)=>{if(o)o[n]=real[i];else cy=real[i]})}
 let last=0,acc=0;function loop(ts){if(paused){manageWater(false);last=ts;requestAnimationFrame(loop);return}let d=Math.min(ts-last,100);if(Math.abs(d-16.67)<2.5)d=16.67;acc+=d;last=ts;while(acc>=16.67){snap();if(st==='play')upd();if(st==='splash')cam=(cam+.35)%(L.w-W);t++;acc-=16.67}{const cc=(st==='play'&&bn<=0)?'1':'0';if(g.dataset.ctl!==cc)g.dataset.ctl=cc}smoothDraw(Math.min(1,acc/16.67));requestAnimationFrame(loop)}
+{let taps=[],box=null,last=0,fr=0,sum=0,worst=0,slow=0,res=0;
+ addEventListener('resize',()=>res++);
+ addEventListener('pointerdown',e=>{if(e.clientX>innerWidth*.3||e.clientY>innerHeight*.45)return;const n=performance.now();taps=taps.filter(v=>n-v<3000);taps.push(n);if(taps.length<5)return;taps=[];
+  if(box){box.remove();box=null;return}
+  box=document.createElement('div');box.style.cssText='position:fixed;left:50%;top:4px;transform:translateX(-50%);z-index:99999;background:rgba(0,0,0,.75);color:#fff;font:12px monospace;padding:4px 8px;pointer-events:none;white-space:nowrap';box.textContent='FPS…';document.body.appendChild(box);
+  last=fr=sum=worst=slow=0;const me=box,tick=ts=>{if(box!==me)return;if(last){const d=ts-last;fr++;sum+=d;worst=Math.max(worst,d);if(d>25)slow++;
+    if(sum>=2000){me.textContent='FPS '+Math.round(fr*1000/sum)+' | худший кадр '+Math.round(worst)+' мс | долгих '+slow+' | ур. '+(lv+1)+' | '+cv.width+'×'+cv.height+' | resize '+res;fr=sum=worst=slow=0}}
+   last=ts;requestAnimationFrame(tick)};requestAnimationFrame(tick)},true)}
 function setPaused(v){paused=v;try{if(v){if(ac&&ac.state==='running')ac.suspend()}else{last=performance.now();if(ac&&ac.state==='suspended'&&!muted)ac.resume()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>setPaused(document.hidden));
 addEventListener('pagehide',()=>setPaused(true));addEventListener('pageshow',()=>setPaused(document.hidden));
