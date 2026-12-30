@@ -122,9 +122,11 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
 .dif.down,.next.down,#wh.down,#pc button.down,.top-btn.down{transform:translateY(.6cqw)!important;box-shadow:0 0 0 var(--ink)!important}
 /* Экран с промокодом: «Получить промокод» крупнее, «Продолжить» мельче */
 #win.pcv #pcb{font-size:2.4cqw;padding:1.6cqw 2.4cqw}
+#pch{font-size:1.3cqw}
 #win.pcv #wh{font-size:1.5cqw;padding:.8cqw 1.6cqw;border-width:2px;box-shadow:.4cqw .4cqw 0 var(--ink)}
 @media (orientation:portrait){
  #win.pcv #pcb{font-size:4cqw;padding:4cqw 3cqw}
+ #pch{font-size:2.8cqw}
  #win.pcv #wh{font-size:3cqw;padding:2cqw 3cqw}
 }
 </style><script async src="https://telegram.org/js/telegram-web-app.js" onerror="window.__tgErr=1;window.tgFB&&tgFB()" onload="try{Telegram.WebApp.ready();Telegram.WebApp.expand();window.tgReady&&tgReady()}catch(e){}"></script>
@@ -145,7 +147,7 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
 </div>
 <div class="scr sm" id="mode" hidden><div class="logo-box"><img alt="Vini Sugar" src="logo.png"></div><div>Как будем играть?</div><div id="dz"><button class="dif" id="easy">Полегче</button><button class="dif" id="hard">Поинтереснее</button></div><div class="hint">Полегче: жизни не заканчиваются</div></div>
 <div class="scr sm" id="over" hidden><div class="logo-box"><img alt="Vini Sugar" src="logo.png"></div><h2>Не вышло!</h2><div class="next" role="button">Начать уровень заново</div><button class="dif" id="toeasy">Продолжить полегче</button></div>
-<div class="scr sm" id="win" hidden><div class="logo-box"><img alt="Vini Sugar" src="logo.png"></div><h2 id="wt"></h2><div id="ws"></div><div id="pc" hidden><div>Промокод на скидку 5% на один следующий заказ</div><b id="pcd"></b><button id="pcb">Скопировать</button></div><div class="hint" id="wh"></div></div>
+<div class="scr sm" id="win" hidden><div class="logo-box"><img alt="Vini Sugar" src="logo.png"></div><h2 id="wt"></h2><div id="ws"></div><div id="pc" hidden><div>Промокод на скидку 5% на один следующий заказ</div><button id="pcb">Скопировать</button><div id="pch">В чате нажмите «Старт»</div></div><div class="hint" id="wh"></div></div>
 </div>
 <div id="rothint"><svg viewBox="0 0 36 15"><path fill-rule="evenodd" d="M0,2 h7 v11 h-7 z M1,3 h5 v9 h-5 z M3,11 h1 v1 h-1 z M25,4 h11 v7 h-11 z M26,5 h9 v5 h-9 z M33,7 h1 v1 h-1 z M12,7 h6 v-2 h1 v1 h1 v1 h1 v1 h-1 v1 h-1 v1 h-1 v-2 h-6 z"/></svg><span>Поверните телефон набок</span></div>
 <div id="tc"><div><button id="bl" aria-label="Влево"></button><button id="br" aria-label="Вправо"></button></div><button id="bj" aria-label="Прыжок"></button></div>
@@ -184,8 +186,8 @@ let pdy=0,psq=0;function pose(){pdy=0;psq=0;const G=L.moon?GF_no:L.ice?GF_ny:GF;
  if(Math.abs(p.vx)>0.1 && (K.r || K.l || !L.ice)){const k=(t/6|0)%4;pdy=k%2?-1:0;return G.r[k]}
  if(!psq)psq=(t/24|0)%2?-1:0;return t%170<9?G.i1:G.i0}
 function dg(s,a,b){const w=s.width/2,h=s.height/2,tp=h-7,D=(u,v,uw,vh,p,r,pw,rh)=>x.drawImage(s,u*2,v*2,uw*2,vh*2,p,r,pw,rh);if(!psq){x.drawImage(s,a,b,w,h);return}
- if(psq>0){D(0,0,w,tp,a,b-1,w,tp);D(0,tp-1,w,1,a,b+tp-1,w,1);D(0,tp,w,h-tp,a,b+tp,w,h-tp)}
- else{D(0,0,w,tp-1,a,b+1,w,tp-1);D(0,tp,w,h-tp,a,b+tp,w,h-tp)}}
+ if(psq>0){D(0,0,w,tp,a,b-1,w,tp);D(3,tp-1,w-6,1,a+3,b+tp-1,w-6,1);D(0,tp,w,h-tp,a,b+tp,w,h-tp)}
+ else{D(0,tp,w,h-tp,a,b+tp,w,h-tp);D(0,0,w,tp,a,b+1,w,tp)}} // голова с причёской опускается целиком, поверх плеч
 const HELM=(()=>{const hw=[2,4,5,6,7,7,7,7,6],w=14,h=10,c=document.createElement('canvas');c.width=w+2;c.height=h+2;const q=c.getContext('2d');
  const m=Array.from({length:h},()=>Array(w).fill(0));
  hw.forEach((e,y)=>{for(let k=7-e;k<7+e;k++)m[y][k]=1});
@@ -221,6 +223,26 @@ const SP=[
 ["...vv...","...ww...","..wwww..",".wwwwww.",".wuuuuw.",".wuuuuw.",".wwwwww.","..cccc.."],
 ["..oooo..",".oobooo.","oooooobo","oboooooo","ooobooo.",".oooboo.",".oooooo.","..oooo.."],
 ["........",".bbbbbb.","bbbbbbbb","wwwwwwww","eeeeeeee",".eeeeee.","........","........"]].map(r=>sweet(mk(r)));
+// Подробные сладости: рисунок 16×16, тот же итоговый размер, что у остальных (24×24 с обводкой)
+const HD={
+18:[{"r":"#ff5c8a","w":"#ffffff","e":"#e0334f","p":"#ffc2da","q":"#ff86b3","g":"#9fd8ff","h":"#eaf7ff","m":"#fff6e6","k":"#e4c9a0"},[".........rrr....","........rr......","....ee..rr......","...ewee.r.......","...eeewwwww.....","..wwwwwwwwwww...",".wwwwwwwwwwwwm..",".mwwmmwwwmmwmm..",".gggggggggggggg.","..hppppppppppq..","..hpwpppppppqq..","..hppppppppppq..","...hppppppppq...","...hqqqqqqqqq...","....gggggggg....","................"]],
+1:[{"g":"#4fae4f","r":"#e0334f","R":"#a81f3a","w":"#ffffff","P":"#ffc2da","p":"#ff86b3","q":"#d9578a","y":"#ffd84a","b":"#7de0ff","o":"#e8b26a","d":"#a86a34"},["........gg......",".......g........","......rrr.......",".....rwrrR......",".....rrrRR......","....PPrRRPpp....","...PwwPPPPPpp...","..PPPPyPPPbPpp..",".PbPPPPPPPPPyPp.",".qqqqppppqqqqqq.",".PPPPbPPPPyPPpp.","..qqqqqqqqqqqq..","..oooodoododdd..","..ooodoodoodd...","...oodoodoodd...","....dddddddd...."]],
+3:[{"P":"#ffd1e0","p":"#ff86b3","q":"#c2557f","w":"#ffffff","A":"#ffe0b0","a":"#ffb36b","l":"#f6c878","o":"#e8a04f","d":"#c8742e","c":"#8f4c1c"},["......PPPP......",".....PPPPPp.....","....PwwPPPpp....","...PwPPPPPppq...","...qPPPPpppqq...","..AAqqqqqqaaaa..","..AwAAAAAAaaaa..","..AAaaAAAaaAaa..","..llllllllllll..","...coocodcddc...","....ccoccdcc....","....ccoccdcc....",".....ocodcd.....","......occd......","......occd......",".......od......."]],
+8:[{"g":"#d98a38","l":"#f2ad58","d":"#a85c22","w":"#fff6e6","k":"#3a1c10","p":"#ff9bb5","r":"#ff5c8a"},["......llgg......",".....llgggg.....",".....lkggkg.....",".....pgwwgp.....","......gggg......","lllggggrrggggggd","wwggggggggggdgww","gggd.gggggd.gggd",".....ggrrgd.....",".....gggggd.....",".....gggggd.....","....ggggdggd....","...lggd..gggd...","..lggd....gggd..","..wwww....wwww..","..gggd....gggd.."]],
+11:[{"m":"#6fdcb4","t":"#43b592","T":"#2f8a72","W":"#f4fffb","c":"#cdeee4","w":"#ffffff"},["......tttt......","....tttWWttt....","..ttmmWWWmmmtt..","..tmwwmWWmmmWt..",".tWwwmmWWmmWWWT.",".tWwWWmmWmmWWWT.","ttWWWWWmWmWWWtTT","tmmmmmmWmWWmtttT","tmmmmWWmWmmttttT","ttmWWWmWmWccccTT",".tWWWmmWmtccccT.",".tWWWmmWctttccT.","..tWmmmccttttT..","..ttmmtcccttTT..","....TTTccTTT....","......TTTT......"]],
+15:[{"l":"#fff3a0","y":"#ffd84a","d":"#e8a81c","w":"#ffffff","k":"#4b2386","p":"#ff9be0"},["................",".......ld.......",".......wl.......","......lwyd......","......wyyy......","...llllyyyyll...","lllwwyyyyyyyyldd",".yyyyykyykyyydd.","..yyyykyykyydd..","...yypyyyypdd...","....yyykkyyd....","...llyyyyyydd...","...llydyyyyyd...","...lddddddyyd...","...ddd....ddd...","................"]],
+17:[{"P":"#ffd1f0","p":"#ff9be0","q":"#c466c0","w":"#ffffff","b":"#7de0ff","s":"#fff6e6","S":"#c9b0d8"},["......PPPp......",".....PPwppp.....",".....Pwpppp.....","..PPPPPPPppbpp..",".PPPpPPPppppppp.",".PPwPPPpppPpppp.",".PpPPPppPPPpppq.",".ppPPpppPPpppqq.","..pbpppPPppppq..","...ppppqpbppq...","....ppqqpppqq...",".......sS.......",".......sS.......",".......sS.......",".......sS.......",".......sS......."]],
+19:[{"l":"#f2bd6c","o":"#d9924a","d":"#b06a30","s":"#8a4a22","w":"#fff6e6","n":"#f6dcae","m":"#c99a66"},[".....ll..ll.....","....lllllllo....","...lllloooooo...","..llwndooloooo..",".llwnnmodoooloo.",".llonmsoowwnnod.",".looossoownnmod.","lloooowwnnsssodd","lloooownnmoloodd","llooooosssoooodd",".lodwwnnowwnodd.",".ooownnmownnsdd.","..ooosssonnmsd..","..ooooooodssdd..","....oddddddd....","......dddd......"]]};
+for(const k in HD)SP[k]=sweetHD(...HD[k]);
+function sweetHD(pal,R){const c=document.createElement('canvas');c.width=c.height=20;const q=c.getContext('2d'),on=(i,j)=>!!(R[j]&&pal[R[j][i]]);
+ for(let j=0;j<20;j++)for(let i=0;i<20;i++){const a=i-2,b=j-2;let col=on(a,b)?pal[R[b][a]]:null;
+  if(!col)for(let u=-2;u<=2;u++)for(let v=-2;v<=2;v++)if(u*u+v*v<=5&&on(a+u,b+v))col=INK;
+  if(col){q.fillStyle=col;q.fillRect(i,j,1,1)}}
+ return ring(c)}
+function ring(c){const w=c.width,h=c.height,O=document.createElement('canvas');O.width=w+4;O.height=h+4;const o=O.getContext('2d'),sil=document.createElement('canvas');sil.width=w;sil.height=h;const z=sil.getContext('2d');
+ for(const[col,r]of[[INK,2],['#fff',1]]){z.globalCompositeOperation='source-over';z.drawImage(c,0,0);z.globalCompositeOperation='source-in';z.fillStyle=col;z.fillRect(0,0,w,h);
+  for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++)if(a*a+b*b<=r*r+1)o.drawImage(sil,2+a,2+b)}
+ o.drawImage(c,2,2);return O}
 const FLA=[mk(["...r....","..rr.r..","..rrrr..",".rryyrr.",".rryyrr.","rryyyyrr","rryyyyrr",".rrrrrr."]),mk(["....r...","..r.rr..",".rrrrr..",".ryyyrr.","rryyyyr.","rryyyyrr","rryyyyrr",".rrrrrr."]),mk(["..r.....",".rr..r..","..rrrr..",".rryyyr.","rryyyyrr","rryyyyrr","rryyyyrr",".rrrrrr."]),mk(["...r....","..rrrr..",".rrrrr..","rryyyrr.","rryyyyr.","rryyyyrr","rryyyyrr",".rrrrrr."])];
 const MN=mk(["..r..",".ppp.","ppppp",".yyy.","..y.."]);
 function sweet(src){const c=epx(src),q=c.getContext('2d'),w=c.width,h=c.height,im=q.getImageData(0,0,w,h),d=im.data,S=d.slice();
@@ -460,7 +482,7 @@ function fin(){tot+=score;CNT[lv]=items.length;const last=lv>=LV.length-1;setSt(
  let stText='Сладости: '+tot+' из '+mx+' ('+pc+'%)';
  if(last) stText+='<br><span style="font-size:1.2cqw;opacity:0.8">Общее время: '+timeStr+'</span>';
  if(ok){
-  $('pcd').textContent='Твой код — в чате';$('pcb').textContent='Получить промокод';
+  $('pcb').textContent='Получить промокод';
   $('ws').innerHTML=stText;
  } else {
   $('ws').innerHTML=last?stText+'<br><span style="font-size:1.2cqw;opacity:0.8;color:var(--pink)">Для промокода нужно '+need+'%</span>':'Собрано: '+score+' из '+items.length;
