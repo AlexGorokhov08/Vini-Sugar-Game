@@ -120,6 +120,13 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
 @media (orientation:portrait){.next,#wh{font-size:4.6cqw;padding:4.4cqw 5cqw}}
 .dif,.next,#wh,#pc button{transition:transform .08s,box-shadow .08s}
 .dif.down,.next.down,#wh.down,#pc button.down,.top-btn.down{transform:translateY(.6cqw)!important;box-shadow:0 0 0 var(--ink)!important}
+/* Экран с промокодом: «Получить промокод» крупнее, «Продолжить» мельче */
+#win.pcv #pcb{font-size:2.4cqw;padding:1.6cqw 2.4cqw}
+#win.pcv #wh{font-size:1.5cqw;padding:.8cqw 1.6cqw;border-width:2px;box-shadow:.4cqw .4cqw 0 var(--ink)}
+@media (orientation:portrait){
+ #win.pcv #pcb{font-size:4cqw;padding:4cqw 3cqw}
+ #win.pcv #wh{font-size:3cqw;padding:2cqw 3cqw}
+}
 </style><script async src="https://telegram.org/js/telegram-web-app.js" onerror="window.__tgErr=1;window.tgFB&&tgFB()" onload="try{Telegram.WebApp.ready();Telegram.WebApp.expand();window.tgReady&&tgReady()}catch(e){}"></script>
 </head><body>
 <div id="g" data-st="splash">
@@ -138,7 +145,7 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
 </div>
 <div class="scr sm" id="mode" hidden><div class="logo-box"><img alt="Vini Sugar" src="logo.png"></div><div>Как будем играть?</div><div id="dz"><button class="dif" id="easy">Полегче</button><button class="dif" id="hard">Поинтереснее</button></div><div class="hint">Полегче: жизни не заканчиваются</div></div>
 <div class="scr sm" id="over" hidden><div class="logo-box"><img alt="Vini Sugar" src="logo.png"></div><h2>Не вышло!</h2><div class="next" role="button">Начать уровень заново</div><button class="dif" id="toeasy">Продолжить полегче</button></div>
-<div class="scr sm" id="win" hidden><div class="logo-box"><img alt="Vini Sugar" src="logo.png"></div><h2 id="wt"></h2><div id="ws"></div><div id="pc" hidden><div>Промокод на скидку 10% на один следующий заказ</div><b id="pcd"></b><button id="pcb">Скопировать</button></div><div class="hint" id="wh"></div></div>
+<div class="scr sm" id="win" hidden><div class="logo-box"><img alt="Vini Sugar" src="logo.png"></div><h2 id="wt"></h2><div id="ws"></div><div id="pc" hidden><div>Промокод на скидку 5% на один следующий заказ</div><b id="pcd"></b><button id="pcb">Скопировать</button></div><div class="hint" id="wh"></div></div>
 </div>
 <div id="rothint"><svg viewBox="0 0 36 15"><path fill-rule="evenodd" d="M0,2 h7 v11 h-7 z M1,3 h5 v9 h-5 z M3,11 h1 v1 h-1 z M25,4 h11 v7 h-11 z M26,5 h9 v5 h-9 z M33,7 h1 v1 h-1 z M12,7 h6 v-2 h1 v1 h1 v1 h1 v1 h-1 v1 h-1 v1 h-1 v-2 h-6 z"/></svg><span>Поверните телефон набок</span></div>
 <div id="tc"><div><button id="bl" aria-label="Влево"></button><button id="br" aria-label="Вправо"></button></div><button id="bj" aria-label="Прыжок"></button></div>
