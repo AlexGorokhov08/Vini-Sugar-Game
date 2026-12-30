@@ -439,7 +439,7 @@ const STATS_URL='https://script.google.com/macros/s/AKfycbzJ-HvrE-_N6zyJujUcy_4e
 function report(d){try{const w=window.Telegram&&Telegram.WebApp;
  d.init=(w&&w.initData)||new URLSearchParams(location.hash.slice(1)).get('tgWebAppData');if(!d.init)return;
  fetch(STATS_URL,{method:'POST',mode:'no-cors',keepalive:true,body:JSON.stringify(d)}).catch(()=>{})}catch(e){}}
-function pick(e){if(picking)return;picking=true;mInit();const b=$(e?'easy':'hard');b.classList.add('press');beep(660,.08);
+function pick(e){if(picking)return;picking=true;mInit();const b=$(e?'easy':'hard');b.classList.add('press');
  setTimeout(()=>{b.classList.remove('press');picking=false;easy=e;lv=0;newGame()},320)} // пауза, чтобы было видно нажатие
 for(const[id,e]of[['easy',true],['hard',false]])$(id).addEventListener('pointerdown',ev=>{ev.preventDefault();pick(e)});
 $('toeasy').addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();setTimeout(()=>{if(st!=='over')return;easy=true;act();placeMu()},140)});
