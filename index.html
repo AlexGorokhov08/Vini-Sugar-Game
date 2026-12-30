@@ -1060,18 +1060,17 @@ function brickRect(x0,y0,x1,y1){ // кирпичики из имбирного �
   for(let n=0;n<9;n++){const q=bhash(h+n*29);R(sx+2.5+(q%20)/2,yy+2.5+((q>>>8)%11)/2,n%3?.5:1,.5,n%2?'rgba(90,45,15,.5)':'rgba(255,232,195,.65)')}
   if(h%5===0){disc(sx+8,yy+5,2,'#6b3f26');R(sx+7,yy+4,1,.5,'#a8744a')}}
  x.restore()}
-const WC={};function wallCookie(k){return WC[k]||(WC[k]=art(18,18,()=>{const r=5+k;disc(9,9,r+1,'#a8744a');disc(9,9,r,'#d9a873');disc(8,8,r-2,'#e6bb88');
- for(let n=0;n<r*r*2;n++){const q=bhash(n*29+k*101),u=9-r+(q%(r*4))/2,v=9-r+((q>>>8)%(r*4))/2;if(Math.hypot(u-9,v-9)>r-.5)continue;x.fillStyle=n%3?'rgba(120,65,25,.35)':'rgba(255,240,210,.7)';x.fillRect(u,v,.5,n%2?1:.5)}
- x.fillStyle='#8a5434';[[-2,-1],[2,1],[-1,3]].forEach(([a,b])=>x.fillRect(9+a,9+b,1.5,1.5))}))}
-function rockTex(par,eL,eR,seed,off){ // фактура породы, привязана к самой скале
- const lx=eL-cam*par,rx=eR-cam*par,alt=y=>Math.max(0,Math.min(1,(Math.round(cy)-y+L.top+72)/110)),inRock=(a,y)=>a<lx-alt(y)*80-12||a>rx+alt(y)*80+12,clear=y=>alt(y)<1,sh=Math.round(cam*par);
- if(par<.7)for(let j=Math.floor(-off/14)-1;j*14+off<H;j++){const y=j*14+off;if(y<-8||!clear(y))continue;for(let i=Math.floor(sh/14)-1;i*14-sh<W;i++){const a=i*14-sh+(j&1)*7;if(!inRock(a,y))continue;
-  poly('rgba(255,246,228,.45)',[[a,y+4],[a+4,y],[a+8,y+4],[a+4,y+5.5]]);poly('rgba(170,105,60,.16)',[[a,y+4],[a+4,y+5.5],[a+8,y+4],[a+4,y+8]])}}
- for(let j=Math.floor(-off/6)-1;j*6+off<H;j++){const y=j*6+off;if(!clear(y))continue;
-  for(let i=Math.floor(sh/11)-1;i*11-sh<W;i++){const q=bhash(i*7919+j*131+seed),a=i*11-sh+(q%20)/2,v=y+((q>>>8)%10)/2;if(!inRock(a,v))continue;
-   const k=(q>>>16)%10;x.fillStyle=k<4?'rgba(140,80,40,.28)':k<8?'rgba(255,248,230,.6)':['#ff9ec3','#8fcdee','#ffd86a'][q%3];x.fillRect(a,v,k<8&&k%2?2.5:1.5,k>=8?1:1.5)}}
- for(let j=Math.floor(-off/38)-1;j*38+off<H+20;j++)for(let i=Math.floor(sh/52)-1;i*52-sh<W+20;i++){const q=bhash(i*3571+j*977+seed*13),a=i*52-sh+(j&1)*26+q%14,y=j*38+off+(q>>>8)%12;
-  if(q%10<3||!inRock(a,y)||!clear(y))continue;x.globalAlpha=par>.9?1:par>.7?.9:.8;x.drawImage(wallCookie((q>>>4)%3),Math.round(a)-9,Math.round(y)-9,18,18);x.globalAlpha=1}}
+function rockTex(par,eL,eR,seed,off){ // редкие крошки и посыпка вразброс, привязаны к самой скале
+ const lx=eL-cam*par,rx=eR-cam*par,alt=y=>Math.max(0,Math.min(1,(Math.round(cy)-y+L.top+72)/110)),sh=Math.round(cam*par);
+ for(let j=Math.floor(-off/22)-2;j*22+off<H+22;j++)for(let i=Math.floor(sh/26)-2;i*26-sh<W+26;i++){
+  const q=bhash(bhash(i*7919+seed)+j*131),r=bhash(q+1);if(q%100<35)continue;
+  const a=i*26-sh+r%37-5,v=j*22+off+(r>>>8)%31-4;
+  if(alt(v)>=1||!(a<lx-alt(v)*80-12||a>rx+alt(v)*80+12))continue;
+  const k=(q>>>8)%6,R=(u,w,h,n,c)=>{x.fillStyle=c;x.fillRect(a+u,v+w,h,n)};
+  if(k<2){R(0,0,2,1.5,'rgba(140,80,40,.28)');if(r&1)R(3+(r>>>3)%4,2-(r>>>6)%5,1,1,'rgba(140,80,40,.22)')}
+  else if(k<4){R(0,0,1.5,1,'rgba(255,248,230,.65)');if(r&2)R(-3-(r>>>4)%3,3,1,1,'rgba(255,248,230,.5)')}
+  else if(k===4){const c=['#ff9ec3','#8fcdee','#ffd86a'][r%3];(r>>>5)&1?R(0,0,3,1,c):(r>>>6)&1?R(0,0,1,3,c):(R(0,0,1.5,1,c),R(1,1,1.5,1,c))}
+  else poly('rgba(255,246,228,.4)',[[a,v+2],[a+2+r%2,v],[a+5,v+1+(r>>>2)%3],[a+2,v+4]])}}
 function rockLayer(par,eL,eR,amp,seed,cA,cB,cC,cr){ // масса скалы слева (до рваной кромки eL) и справа (от кромки eR) с полосами породы
  const cyr=Math.round(cy),off=Math.round(cyr*par),deco=[]; // сдвиг слоя целым числом пикселей: слой едет плавно, без ступенек
  for(let wy=Math.floor(-off/2)-1;;wy++){
@@ -1092,8 +1091,9 @@ function rockLayer(par,eL,eR,amp,seed,cA,cB,cC,cr){ // масса скалы с�
  deco.forEach(f=>f())}
 function bgFall(){
  const n=L.sky.length,cyr=Math.round(cy);L.sky.forEach((c,i)=>{x.fillStyle=c;x.fillRect(0,Math.floor(i*H/n),W,Math.ceil(H/n)+1)});
- for(let j=Math.floor(-cyr*.2/16)-1;j*16+cyr*.2<H;j++)for(let i=0;i*22<W+22;i++){const q=bhash(i*613+j*97+4000),a=i*22+(j&1)*11+q%7-cam*.1,v=Math.round(j*16+cyr*.2)+(q>>>8)%6;
-  if(q%3===0){x.fillStyle='rgba(255,255,255,.8)';x.fillRect(a-1.5,v,4,1);x.fillRect(a,v-1.5,1,4)}else if(q%3===1)disc(Math.round(a),v,2,'rgba(255,255,255,.45)');else{x.fillStyle=['rgba(247,140,170,.45)','rgba(100,180,230,.45)','rgba(240,180,60,.5)'][(q>>>12)%3];q&16?x.fillRect(a,v,3,1):x.fillRect(a,v,1,3)}}
+ for(let j=Math.floor(-cyr*.2/30)-2;j*30+cyr*.2<H+30;j++)for(let i=-1;i*36<W+36;i++){const q=bhash(bhash(i*613+4000)+j*97),r=bhash(q+1);if(q%100<35)continue;
+  const a=i*36+r%47-6-cam*.1,v=Math.round(j*30+cyr*.2)+(r>>>8)%39-4;
+  if(q&256){const n=1+(r>>>16)%2;x.fillStyle='rgba(255,255,255,.75)';x.fillRect(a-n,v,n*2+1,1);x.fillRect(a,v-n,1,n*2+1)}else if(q&512)disc(Math.round(a),v,1+(r>>>16)%2,'rgba(255,255,255,.45)');else{x.fillStyle=['rgba(247,140,170,.4)','rgba(100,180,230,.4)','rgba(240,180,60,.45)'][r%3];r&8?x.fillRect(a,v,3,1):x.fillRect(a,v,1,3)}}
  disc(L.sun[0],L.sun[1]+Math.round(cyr*.04),L.sun[2],L.sun[3]);
  x.fillStyle=L.cl;for(let i=0;i<5;i++){const cx=((i*83-cam*.3-t*.05)%415+415)%415-40,cyy=((12+i*37+cyr*.25)%170)-30;x.fillRect(cx,cyy+4,28,6);x.fillRect(cx+4,cyy,10,6);x.fillRect(cx+13,cyy+1,12,5)}
  // скалы: дальний слой (светлый, во всю ширину), средний и ближний (темнее, ближе к стенам)
