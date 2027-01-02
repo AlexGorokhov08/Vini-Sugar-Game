@@ -165,42 +165,107 @@ function mk(R){const w=R[0].length,c=document.createElement('canvas');c.width=w+
       if(e(i-1,j)||e(i,j-1)){q.fillStyle='rgba(255,255,255,.35)';q.fillRect(i+1,j+1,1,1)}
       else if(e(i+1,j)||e(i,j+1)){q.fillStyle='rgba(50,10,60,.25)';q.fillRect(i+1,j+1,1,1)}}}
  return c}
-const body=["...kkkk...","..kwwwwk..",".kwwwwwwk.",".kkkkkkkk.",".kbssssbk.",".kbksskbk.",".kssrrssk.","...kssk...","..kwwwwk..",".kppppppk.",".kppwwppk.",".kppwwppk.","..kkkkkk.."];
-const hd=(b,o,nh)=>[...(nh===2?["....kkkk..",".kkRRRRk..","kwwkRRRRk.","kwwkRRRRk.",".kkwwwwwwk"]:nh?["..........","..........","..........","..........","...kkkk..."]:["..kkkkkk..",".kwwwwwwk.",".kwwwwwwk.","..kwwwwk..",".kkwwwwkk."]),".kbbbbbbk.","kbbbbbssbk",b?"kbbsssssbk":"kbbsksksbk",o?"kbbsskssbk":"kbbssrssbk","...kssk..."];
-const TI=["..kwwwwk..",".kwwgwgwk.",".swwgwgws.",".kggggggk.","..kkkkkk.."],TA=[".skwwwwk..",".swwgwgwk.","..wwgwgwks",".kggggggk.","..kkkkkk.."],TB=["..kwwwwks.",".kwwgwgws.","skwwgwgw..",".kggggggk.","..kkkkkk.."],TU=["sskwwwwkss",".kwwgwgwk.",".kwwgwgwk.",".kggggggk.","..kkkkkk.."];
 function epx(src){const w=src.width,h=src.height,i=new Uint32Array(src.getContext('2d').getImageData(0,0,w,h).data.buffer),c=document.createElement('canvas');c.width=w*2;c.height=h*2;const q=c.getContext('2d'),o=q.createImageData(w*2,h*2),O=new Uint32Array(o.data.buffer),at=(a,b)=>a<0||b<0||a>=w||b>=h?0:i[b*w+a];
  for(let y=0;y<h;y++)for(let k=0;k<w;k++){const P=at(k,y),A=at(k,y-1),B=at(k+1,y),C_=at(k-1,y),D=at(k,y+1),n=y*2*w*2+k*2;O[n]=C_===A&&C_!==D&&A!==B?A:P;O[n+1]=A===B&&A!==C_&&B!==D?B:P;O[n+w*2]=D===C_&&D!==B&&C_!==A?C_:P;O[n+w*2+1]=B===D&&B!==A&&D!==C_?B:P}q.putImageData(o,0,0);return c}
-const gf=(h,t,l)=>{const c=epx(mk([...h.map(r=>r.replace(/b/g,'H')),...t.map(r=>r.replace(/g/g,'w')),l.replace(/d/g,'n')])),q=c.getContext('2d'),d=(i,j,a,b,w,hh,col)=>{q.fillStyle=col;q.fillRect(i*2+2+a,j*2+2+b,w,hh)};q.globalCompositeOperation='source-atop';
- if(h[0]==="..kkkkkk.."){[[3,1],[5,0],[6,1]].forEach(([i,j])=>d(i,j,1,1,1,4,'#c9d2e6'));d(3,3,0,0,8,2,'#d8d3d6');d(3,3,0,0,8,1,'#fff')}
- d(1,6,1,0,1,5,'#6a3a24');d(2,5,0,1,4,1,'#6a3a24');d(8,7,1,0,1,4,'#6a3a24');
- if(h[7]==="kbbsksksbk"){d(4,7,0,0,1,1,'#fff');d(6,7,0,0,1,1,'#fff')}
- d(3,8,0,0,2,1,'#f28b9a');d(7,8,0,0,2,1,'#f28b9a');
- d(4,10,0,0,4,1,'#d8d3d6');d(5,10,0,1,1,5,'#d8d3d6');
- [10,11,12].forEach(r=>{d(3,r,1,0,1,1,'#8a4a26');d(6,r,0,0,1,1,'#8a4a26')});
- d(1,13,0,0,16,1,'#b9afa8');d(6,13,0,1,3,2,'#d8d3d6');return c};
-const GF_ny={i0:gf(hd(0,0,2),TI,"..kd..dk.."),i1:gf(hd(1,0,2),TI,"..kd..dk.."),j:gf(hd(0,1,2),TU,"...kdkdk.."),f:gf(hd(0,1,2),TU,"...kddkk.."),r:[gf(hd(0,0,2),TA,"...kddkk.."),gf(hd(0,0,2),TI,"..kddddk.."),gf(hd(0,0,2),TB,".kd....dk."),gf(hd(0,0,2),TI,"..kddddk..")]};
-const GF={i0:gf(hd(0,0,0),TI,"..kd..dk.."),i1:gf(hd(1,0,0),TI,"..kd..dk.."),j:gf(hd(0,1,0),TU,"...kdkdk.."),f:gf(hd(0,1,0),TU,"...kddkk.."),r:[gf(hd(0,0,0),TA,"...kddkk.."),gf(hd(0,0,0),TI,"..kddddk.."),gf(hd(0,0,0),TB,".kd....dk."),gf(hd(0,0,0),TI,"..kddddk..")]};
-const GF_no={i0:gf(hd(0,0,1),TI,"..kd..dk.."),i1:gf(hd(1,0,1),TI,"..kd..dk.."),j:gf(hd(0,1,1),TU,"...kdkdk.."),f:gf(hd(0,1,1),TU,"...kddkk.."),r:[gf(hd(0,0,1),TA,"...kddkk.."),gf(hd(0,0,1),TI,"..kddddk.."),gf(hd(0,0,1),TB,".kd....dk."),gf(hd(0,0,1),TI,"..kddddk..")]};
-let pdy=0,psq=0;function pose(){pdy=0;psq=0;const G=L.moon?GF_no:L.ice?GF_ny:GF;if(!p.g){psq=(p.vy<-3*(L.moon?Math.sqrt(MOON_G):1)||p.vy>3*(L.moon?Math.sqrt(MOON_G):1))?1:-1;return p.vy<0?G.j:G.f}
- if(p.sq>0)psq=-1;
- if(Math.abs(p.vx)>0.1 && (K.r || K.l || !L.ice)){const k=(t/6|0)%4;pdy=k%2?-1:0;return G.r[k]}
- if(!psq)psq=(t/24|0)%2?-1:0;return t%170<9?G.i1:G.i0}
-function dg(s,a,b){const w=s.width/2,h=s.height/2,tp=h-7,D=(u,v,uw,vh,p,r,pw,rh)=>x.drawImage(s,u*2,v*2,uw*2,vh*2,p,r,pw,rh);if(!psq){x.drawImage(s,a,b,w,h);return}
- if(psq>0){D(0,0,w,tp,a,b-1,w,tp);D(3,tp-1,w-6,1,a+3,b+tp-1,w-6,1);D(0,tp,w,h-tp,a,b+tp,w,h-tp)}
- else{D(0,tp,w,h-tp,a,b+tp,w,h-tp);D(0,0,w,tp,a,b+1,w,tp)}} // голова с причёской опускается целиком, поверх плеч
-const HELM=(()=>{const hw=[2,4,5,6,7,7,7,7,6],w=14,h=10,c=document.createElement('canvas');c.width=w+2;c.height=h+2;const q=c.getContext('2d');
+// героиня собирается из частей: волосы, ноги, корпус, руки с кистями, голова, колпак - так всё двигается согласованно
+const HPAL={B:'#7a4a30',k:'#160b08',o:'#2c1a15',h:'#4a2718',H:'#7a4429',d:'#33190f',w:'#fefefe',g:'#b4b2b4',G:'#7a787e',s:'#f4bd97',S:'#cb8463',m:'#a8443f',b:'#ee9a90',p:'#2b1c20',P:'#57393a',R:'#d9202e',n:'#9a6234',r:'#9e1220',L:'#f4565f'};
+const HAIR=[18,-4,["......hhhhhhhh",".....hhhhhhhhh","....hhhhhhhhhh","....hhHhhhhhhh","...hhHhhhhdhhh","...hHHhhhhdhh.","...hHhhhHdhhh.","...hhhHhhdhh..","....hh.hhhh..."]];
+const HEAD=["......hhhhhhhhhh......","....hhhHHHhhhhhhhh....","...hhHHHhhhhhhhhhhh...","..hhHHhhhhhhhhhhhhhh..","..hhHhhhhhhhShhShhhh..","..hhhhhhhdhhShhShhhhh.","..hhhhhhdhhSShSsShhhh.","..hhhhhhdhSshSssshhhh.","..hhhhhhdSshsssssShhh.","..hhhhhdSsssssssssshh.","..hhhhhdssssssssssshh.","..hhhhdSssssssssSshh..","...hhdhSsssssssssshh..","....hh.hSSssssssSSh...",".........Ssssssss.hh..","..........SsssSS...h.."];
+const HATC=["......................",".......kkkkk..........","......kkwwwwkkk.......",".....kgwwwwwwggk......","...kkkgwwwwwwgwwk.....","..kgwwwwwwwwwwwwk.....","..kwwwwgwgwwGwwgk.....","..kgwwwgGGGGGGkk......","..kggGGGgwwwwwk.......","...kkGgwwwwwwwk.......","....kGgkkkkkkkkkk....."];
+const HATN=[["..............................","..............................","..............................","..............................","..............................","..............................",".............rrrrrrr..........","............rRRRRRRRr.........","...........rRRRRRRRRRr........","..........rRRRrRRRRRRRr.......",".........rRRRrrRRRRRRRr.......","........rRRRRrRRrrrrrrr.......",".......rRRRrrrrr..............",".......rrrr...................","..............................","..............................","..............................","..............................","..............................",".............................."],["..............................","..............................","..............................","..............................","..............................","..............................","..............................","..............................","..............................","..............................","..............................","....................ggg.......",".............gggggggwwwg......","..........gggwwwwwwwgggg......",".........gwwwggggggg..........",".........gggg.................","..............................","..............................","..............................",".............................."],["..............................","..............................","..............................","..............................","..............................","..............................","..............................","..............................","..............................","..............................","..............................","..............................","..............................","......ggg.....................",".....gwwwg....................",".....gwwwg....................","......ggg.....................","..............................","..............................",".............................."]];
+const TORSO=["....wwGGww....","..wwwwwwwwww..","..wwwnwwwnww..","..wwwwwwwwww..","..wwwnwwwnww..","...wwwwwwww...","...GGGGGGGG...","..gwwwwwwwwg..","..gwwwwwwwwg..",".gwwwwwwwwwwg.",".gwwwwwwwwwwg.",".gggggggggggg."];
+// кадр описывается числами: кисти (lx,ly,rx,ry - от плеча), ступни (ax,al - задняя, bx,bl - передняя: сдвиг и подъём), корпус (dy,ox), волосы (sw,lift)
+const HC=new Map(),DN=5; // DN - насколько голова опущена за счёт короткого тела
+function heroImg(o){const key=[o.hat,o.face,o.lx,o.ly,o.rx,o.ry,o.ax,o.al,o.bx,o.bl,o.dy,o.ox,o.sw,o.lift,o.el,o.hd,o.sh].join();let c=HC.get(key);if(c)return c;
+ if(HC.size>900)HC.clear();
+ c=document.createElement('canvas');c.width=36;c.height=56;const q=c.getContext('2d'),OX=8,OY=5,dy=o.dy,ox=o.ox,sh=o.sh||0,hd=o.hd||0; // sh - плечи и корпус, hd - голова; ноги от них не зависят
+ const dot=(u,v,col)=>{q.fillStyle=HPAL[col];q.fillRect(OX+u,OY+v,1,1)},K_=(u,v)=>u+','+v,N4=[[1,0],[-1,0],[0,1],[0,-1]];
+ const put=(m,u,v,ch)=>m.set(K_(u,v),[u,v,ch]);
+ const layer=(m,line)=>{if(line)for(const[u,v]of m.values())for(const[a,b]of N4)if(!m.has(K_(u+a,v+b)))dot(u+a,v+b,'o');for(const[u,v,ch]of m.values())dot(u,v,ch)};
+ const map=(rows,r0,c0,m=new Map())=>{rows.forEach((s,j)=>[...s].forEach((ch,i)=>{if(HPAL[ch])put(m,c0+i,r0+j,ch)}));return m};
+ // плавная конечность: кривая из плеча (бедра) через локоть (колено) в кисть (ступню)
+ const limb=(x0,y0,x1,y1,bx,by,th,col,m)=>{const cx=(x0+x1)/2+bx,cy=(y0+y1)/2+by;for(let i=0;i<=24;i++){const k=i/24,a=(1-k)*(1-k),b=2*k*(1-k),d=k*k,u=Math.round(a*x0+b*cx+d*x1-th/2),v=Math.round(a*y0+b*cy+d*y1-th/2);
+   for(let j=0;j<th;j++)for(let h=0;h<th;h++)if(!((j===0||j===th-1)&&(h===0||h===th-1)&&th>3))put(m,u+h,v+j,col)}return m};
+ // волосы: нижние пряди качаются и взлетают
+ {const[r0,c0,rows]=HAIR,m=new Map();rows.forEach((s,j)=>[...s].forEach((ch,i)=>{if(!HPAL[ch])return;const k=j/9,u=c0+i+ox-Math.round(o.sw*.6*k*k),v=r0+j+dy+hd+DN-Math.round(o.lift*.6*k*Math.max(0,8-i)/7);
+   put(m,u,v,ch);if(o.lift)put(m,u,v+1,ch);if(o.sw)put(m,u+1,v,ch)}));layer(m,true)}
+ const leg=(hip,dx,up,col)=>{const fx=hip+dx,fy=47-up,m=limb(hip,42+dy,fx,fy,up*.5,-up*.2,3,col,new Map());
+   for(let i=-1;i<2;i++){put(m,fx+i,fy,'B');put(m,fx+i,fy+1,'B')}put(m,fx+2,fy+1,'B'); layer(m,true)}; // ботинок короткий и светлее штанины
+ const arm=(sx,hx,hy,bend,m)=>{const e=(o.el||0)/10;const sy=28+DN+dy+sh,x1=sx+hx*.75,y1=sy+hy*.72,s=limb(sx,sy,x1,y1,bend*(1-e)-3*e,4*e,4,'w',new Map());
+   for(const[k,[u,v]]of s)if(!s.has(K_(u,v+1))||!s.has(K_(u+(bend<0?-1:1),v)))s.set(k,[u,v,'g']); // мягкая тень по краю рукава
+   for(const[u,v]of s.values())if(Math.hypot(u+.5-x1,v+.5-y1)<2.6)put(s,u,v,'s');
+   const hu=Math.round(x1),hv=Math.round(y1);for(const[a,b]of[[-1,-1],[0,-1],[-2,0],[-1,0],[0,0],[-1,1],[0,1]])put(s,hu+a,hv+b,b>0||a===0&&b===0?'S':'s');
+   for(const[k,v]of s)m.set(k,v);return m};
+ leg(14+(ox>0?1:0),o.bx,o.bl,'d');
+ layer(arm(15+ox,o.rx,o.ry,1.5,new Map()),true); // дальняя рука - за корпусом
+ leg(9+(ox>0?1:0),o.ax,o.al,'p');
+ // корпус и ближняя рука - один силуэт: у плеча никакой чёрной линии, только лёгкая тень под рукавом
+ {const body=map(TORSO,26+DN+dy+sh,5+ox),a=arm(8+ox,o.lx,o.ly,-1.6,new Map()),all=new Map([...body,...a]);
+  for(const[u,v]of a.values())if(v>30+DN+dy+sh)for(const[i,j]of N4){const k=K_(u+i,v+j),p=all.get(k);if(p&&!a.has(k)&&p[2]==='w')p[2]='g'}
+  layer(all,true)}
+ {const head=HEAD.map(r=>r.split('')),set=(u,v,ch)=>{head[v-10][u]=ch},f=o.face;
+  const eye=u=>{if(f==='blink'){set(u-1,20,'k');set(u,20,'k');set(u+1,20,'k')}
+   else if(f==='joy'){set(u,19,'k');set(u-1,20,'k');set(u+1,20,'k')}
+   else if(f==='hurt'){const s=u===11?1:-1;set(u-s,18,'k');set(u,19,'k');set(u-s,20,'k')}
+   else{set(u,19,'k');set(u,20,'k');set(u,18,'k');set(u+1,18,'w')}};
+  eye(11);eye(16);set(9,21,'b');set(10,21,'b');set(17,21,'b');set(14,21,'S');
+  if(f==='joy'){[12,13,14,15].forEach(u=>set(u,22,'m'));set(13,23,'m');set(14,23,'m')}
+  else if(f==='hurt'){set(13,22,'m');set(14,22,'m');set(13,23,'m');set(14,23,'m')}else{set(13,23,'m');set(14,23,'m')}
+  layer(map(head.map(r=>r.join('')),10+DN+dy+hd,ox),true)}
+ if(o.hat==='c')layer(map(HATC,dy+hd+DN,ox),false);else if(o.hat==='n')for(const part of HATN)layer(map(part,dy+hd+DN,ox-4),true);
+ HC.set(key,c);return c}
+let psq=0,hdy=0,hox=0;
+const REST={lx:-4,ly:9,rx:4,ry:9,ax:0,al:0,bx:0,bl:0,dy:0,ox:0,sw:0,lift:0,el:0,hd:0,sh:0};
+// вызывается каждый игровой такт: поза плавно перетекает к нужной, поэтому нет рывков между стоянием, бегом и прыжком
+function animate(){const n=p.an||(p.an={...REST,run:0}),g_={...REST},SK=L.moon?Math.sqrt(MOON_G):1;let k=.28;
+ // пружинистость: толчок вытягивает, приземление сплющивает, дальше затухающее покачивание (sq: + выше и уже, - ниже и шире)
+ if(n.wasG===true&&!p.g&&p.vy<-2*SK){n.sq=.22;n.sqv=0}else if(n.wasG===false&&p.g){n.sq=-.26;n.sqv=0}
+ const going=Math.abs(p.vx)>.1&&(K.r||K.l);
+ n.wasRun=going;n.skv=((n.skv||0)-(n.sk||0)*.18)*.76;n.sk=(n.sk||0)+n.skv;
+ // торможение ногами после бега: сначала упор ногой, потом несколько шагов и остановка. На льду поза держится всё скольжение
+ const speed=Math.abs(p.vx),moving=p.g&&speed>(L.ice?.4:.1),STOP=14;
+ if(p.g&&speed>1.4&&(K.r||K.l))n.fast=true;
+ const slide=n.fast&&moving&&!K.r&&!K.l&&p.inv<=60&&(L.ice||speed>1.15);
+ if(!p.g||going||p.inv>60)n.stop=0;else if(L.ice&&n.fast&&n.wasMove&&!moving&&!K.r&&!K.l)n.stop=STOP;
+ n.wasMove=moving;const brake=slide||n.stop>0;
+ if((p.g&&!moving)||p.inv>60)n.fast=false;
+
+ if(n.stop>0)n.stop--;
+ n.wasG=p.g;n.sqv=((n.sqv||0)-(n.sq||0)*.2)*.72;n.sq=(n.sq||0)+n.sqv;
+ const set=v=>Object.assign(g_,v),run=p.g&&Math.abs(p.vx)>.15&&(K.r||K.l||!L.ice);
+ if(p.inv>60)set({lx:-8,ly:0,rx:8,ry:0,ax:-2,al:1,bx:2,bl:1,lift:4});
+ else if(!p.g){
+  if(p.vy<-2.5*SK)set({lx:-7,ly:4,rx:6,ry:-4,ax:-2,al:1,bx:1,bl:4,sw:2,dy:-1});
+  else if(p.vy<1.5*SK)set({lx:-8,ly:2,rx:8,ry:0,ax:-2,al:3,bx:3,bl:3,lift:3});
+  else set({lx:-8,ly:-1,rx:8,ry:-2,ax:-3,al:1,bx:3,bl:0,lift:7})}
+ else if(p.sq>0)set({lx:-7,ly:5,rx:7,ry:5,ax:-2,bx:2,dy:2,lift:2});
+ else if(run){n.run+=Math.abs(p.vx);const c=n.run/36%1,a=c*Math.PI*2,s=Math.sin(a);n.rt=(n.rt||0)+1;k=n.rt>6?.85:.5;
+  // нога: 38% цикла толкается от земли (едет назад), остальное летит вперёд с захлёстом пятки
+  const foot=f=>{f%=1;if(f<.38)return[5-10*f/.38,0];const q=(f-.38)/.62;return[-5*Math.cos(Math.PI*q)-1.5*Math.sin(Math.PI*q),Math.sin(Math.PI*Math.pow(q,.75))*6]};
+  const A=foot(c),B=foot(c+.5),fly=Math.cos((c-.44)*Math.PI*4); // fly: 1 - обе ноги в воздухе, -1 - опора
+  set({ax:A[0],al:A[1],bx:B[0],bl:B[1],dy:-.8-1.8*fly,ox:2,el:10,lx:.5-6.5*Math.cos(a),ly:5+1.5*Math.cos(a),rx:.5+6.5*Math.cos(a),ry:5-1.5*Math.cos(a),sw:6+Math.sin(a*2-1),lift:3-2*Math.sin(a*2-2)})
+  const m=Math.max(0,Math.min(1,(Math.abs(p.vx)-1.05)/.6)); // 0 - шаг, 1 - бег
+  if(m<1){const w=n.run/18%1,wa=w*Math.PI*2,ws=Math.sin(wa),step=f=>{f%=1;if(f<.5)return[3-12*f,0];const q=(f-.5)*2;return[-3*Math.cos(Math.PI*q),Math.sin(Math.PI*q)*2.5]},C=step(w),D=step(w+.5),
+   W={ax:C[0],al:C[1],bx:D[0],bl:D[1],dy:-Math.abs(ws),ox:0,el:3,lx:-3-3*Math.cos(wa),ly:8,rx:3+3*Math.cos(wa),ry:8,sw:1,lift:0};
+   for(const i in W)g_[i]=W[i]+(g_[i]-W[i])*m}}
+ else{const b=Math.sin(t/13);set({dy:0,hd:b>-.5?1:0,sh:b>.5?1:0,ly:9+b*.5,ry:9+b*.5,sw:0});
+  if(brake){set({ax:-3,al:0,bx:5,bl:0,dy:1.5,lx:-7,ly:3,rx:7,ry:2,sw:-2,lift:2});k=.5}}
+ if(!run||p.sq>0||!p.g||p.inv>60)n.rt=0;
+ for(const i in g_)n[i]+=(g_[i]-n[i])*(i==='dy'&&p.sq>0?.6:k)}
+function pose(){const n=p.an||REST,o={hat:L.moon?'':L.ice?'n':'c',face:p.inv>60?'hurt':p.joy>0?'joy':t%200>192?'blink':!p.g&&p.vy<-2.5?'joy':''};
+ for(const i in REST)o[i]=Math.round(n[i]);hdy=o.dy+(o.hd||0);hox=o.ox;return heroImg(o)}
+const HELM=(()=>{const hw=[3,5,6,6,7,7,7,7,6,6],w=14,h=11,c=document.createElement('canvas');c.width=w+2;c.height=h+2;const q=c.getContext('2d');
  const m=Array.from({length:h},()=>Array(w).fill(0));
  hw.forEach((e,y)=>{for(let k=7-e;k<7+e;k++)m[y][k]=1});
- for(let k=1;k<13;k++)m[9][k]=3;
+ for(let k=1;k<13;k++)m[10][k]=3;
  const on=(k,y)=>(y>=0&&y<h&&k>=0&&k<w)?m[y][k]:0;
  for(let y=-1;y<=h;y++)for(let k=-1;k<=w;k++){let col=null;const v=on(k,y);
   if(v===1)col=(!on(k-1,y)||!on(k+1,y)||!on(k,y-1))?'#e6ecff':'rgba(160,225,255,.14)';
   else if(v===3)col='#cfd8ff';
   else if(on(k-1,y)||on(k+1,y)||on(k,y-1)||on(k,y+1))col=INK;
   if(col){q.fillStyle=col;q.fillRect(k+1,y+1,1,1)}}
- q.fillStyle='#fff';[[3,3],[3,4],[3,5],[4,2],[5,1]].forEach(([a,b])=>q.fillRect(a+1,b+1,1,1));
  return c})();
-function drawHelm(a,b){x.drawImage(HELM,a-2,b-2+(psq>0?-1:psq<0?1:0))}
+function drawHelm(a,b){x.drawImage(HELM,a-2,b-3+(psq>0?-1:psq<0?1:0))}
 const SP=[
 ["...rr...","..pppp..",".pppppp.",".kkkkkk.",".kyyyyk.","..kyyk..","..kyyk..","...kk..."],
 ["...r....","..pppp..",".wwwwww.",".pppppp.",".wwwwww.",".oooooo.",".kkkkkk.","........"],
@@ -514,11 +579,20 @@ function upd(){gameFrames++;const GK=L.moon?MOON_G:1,SK=Math.sqrt(GK);
   if(Math.abs(p.vx) < 0.05) p.vx = 0;
   if(ax) p.f = ax; else if(p.g && Math.abs(p.vx) > 0.1) p.f = Math.sign(p.vx);
  } else {
-  p.vx = ax * (p.g?1.7:(L.moon?1.7*MOON_AIR:1.7)*(L.vert?1:1.13));
+  // на земле есть инерция: шаг, потом разгон в бег, после отпускания - выбег. В воздухе всё как раньше, длина прыжка не менялась
+  const WALK=1,RUNV=1.9; // скорость шага и бега
+  if(!p.g){p.vx = ax * (L.moon?1.7*MOON_AIR:1.7)*(L.vert?1:1.13);p.wt=30}
+  else if(ax){p.gt=(p.gt??99)+1;const sp=Math.abs(p.vx);
+   if(p.vx*ax<0){p.vx+=ax*.22;p.wt=0} // разворот
+   else if(sp<WALK){p.vx=ax*Math.min(WALK,sp+.12);p.wt=0}
+   else if((p.wt=(p.wt||0)+1)>24)p.vx=ax*Math.min(RUNV,sp+.045); // через 0,4 с шага начинается разгон
+   else p.vx=ax*sp}
+  // сразу после прыжка и на водопаде выбег совсем короткий, в один шажок
+  else{p.wt=0;p.gt=(p.gt??99)+1;p.vx=Math.sign(p.vx)*Math.max(0,Math.abs(p.vx)-(L.vert||p.gt<=45?.3:easy?.16:.08))} // чем больше число, тем короче выбег (.3 - примерно шажок)
   if(ax) p.f = ax;
  }
  if(K.j&&!jp)jb=7;jp=!!K.j;if(bn>0)jb=0;
- if(jb>0&&(p.g||p.cy>0)&&bn<=0){p.vy=(L.vert?(easy?-7.5:-6.9):(easy?-7.1:-6.6))*SK;p.g=false;p.cy=0;jb=0;p.jh=1;p.jt=0;beep(520)}else if(jb>0)jb--;
+ if(jb>0&&(p.g||p.cy>0)&&bn<=0){p.vy=(L.vert?(easy?-7.5:-6.9):(easy?-7.1:-6.6))*SK;p.g=false;p.cy=0;jb=0;p.gt=0;p.jh=1;p.jt=0;beep(520)}else if(jb>0)jb--;
  if(p.jh){p.jt++;if(!K.j&&p.jt>=3&&p.vy<-5.5*SK)p.vy=-5.5*SK;if(p.vy>=0)p.jh=0}
  p.vy=Math.min(p.vy+.45*GK,9*SK);
  let nx=p.x+p.vx;for(const q of P)if(q[1]>GY+10&&p.y+14>GY&&p.x+8>=q[0]&&p.x+2<=q[0]+q[2]){if(nx+2<q[0]){nx=q[0]-2;p.vx=0}if(nx+8>q[0]+q[2]){nx=q[0]+q[2]-8;p.vx=0}}
@@ -532,14 +606,15 @@ function upd(){gameFrames++;const GK=L.moon?MOON_G:1,SK=Math.sqrt(GK);
  if(!wg&&p.g){p.sq=6;for(let i=0;i<5;i++)pts.push({x:p.x+5,y:p.y+14,vx:(i-2)*.4,vy:-Math.random()*.6,l:14,c:'#fff'})}if(p.sq>0)p.sq--;if(p.inv>0)p.inv--;if(bn>0)bn--;
  if(easy&&p.g){const q=p.stand;if(q?!q.mv&&!q.melt&&!q.drop&&p.x+2>=q[0]&&p.x+8<=q[0]+q[2]:surf(p.x-4)!=null&&surf(p.x+14)!=null)p.safe=[p.x,p.y]} // точка возврата после падения
  if(p.y>(easy&&L.vert&&p.safe?Math.min(H+20,p.safe[1]+90):H+20))hurt(true);
- for(const it of items)if(it.on&&p.x+8>it.x&&p.x+2<it.x+8&&p.y+14>it.y&&p.y<it.y+8){it.on=0;score++;beep(880,.1);pts.push({x:it.x+4,y:it.y+4,vx:0,vy:0,g:0,l:14,fx:1});
+ if(p.joy>0)p.joy--;animate();p.still=p.g&&Math.abs(p.vx)<=.1?(p.still||0)+1:0;
+ for(const it of items)if(it.on&&p.x+8>it.x&&p.x+2<it.x+8&&p.y+14>it.y&&p.y<it.y+8){it.on=0;p.joy=22;score++;beep(880,.1);pts.push({x:it.x+4,y:it.y+4,vx:0,vy:0,g:0,l:14,fx:1});
   for(let i=0;i<6;i++)pts.push({x:it.x+4,y:it.y+4,vx:Math.random()*2-1,vy:-Math.random()*2,l:20})}
  for(const h of hearts)if(h.on&&lives<3&&p.x+8>h.x&&p.x+2<h.x+7&&p.y+14>h.y&&p.y<h.y+7){h.on=0;lives++;beep(990,.15);for(let i=0;i<8;i++)pts.push({x:h.x+3,y:h.y+3,vx:Math.random()*2-1,vy:-Math.random()*2,l:20,c:'#e0556b'})}
  if(!p.inv)for(const f of FLM){const a=fx(f),yy=f.y!==undefined?f.y:fY(Math.round(a)+4);if(p.x+8>a+1&&p.x+2<a+7&&p.y+14>yy-6&&p.y<yy){hurt(false);break}}
  pts.forEach(a=>{a.x+=a.vx;a.y+=a.vy;a.vy+=a.g!==undefined?a.g:.1;a.l--});pts=pts.filter(a=>a.l>0);
  // Завершение только когда девочка полностью вошла в дверной проём и стоит на земле.
- // Положение двери: x = gx+16…27, верх = GY-12 (см. отрисовку торта).
- const gx=L.vert?L.gx:L.w-88, GYc=L.vert?L.top:GY, doorX=gx+16.2, doorW=12.6, doorTop=GYc-11.7;
+ // Положение двери: x = gx+15…29, верх = GY-24 (см. отрисовку торта).
+ const gx=L.vert?L.gx:L.w-88, GYc=L.vert?L.top:GY, doorX=gx+15, doorW=14, doorTop=GYc-24;
  const girlLeft=p.x, girlRight=p.x+10, girlBottom=p.y+14;
  const fullyInside=girlLeft>=doorX && girlRight<=doorX+doorW;
  // На земле у входа: спрайт целиком в ширине проёма, ступни на уровне земли.
@@ -1166,7 +1241,7 @@ function draw(){
     for(let r=0;r<h;r++){const a=half(r);ov(gx+22-a,GY-r-1,a*2,1,r>h-13?cr:r===6||r===7||r===18?st:sp);ov(gx+22-a+1,GY-r-1,2,1,'rgba(255,255,255,.35)')}
     [[1,5],[8,9],[15,4],[22,7],[29,4],[34,9],[41,5]].forEach(([dx,l])=>{ov(gx+dx,GY-h+12,4,l,cr);ov(gx+dx+1,GY-h+12+l,2,1,cr)});
     crumb(gx+3,GY-h+14,38,h-15);topY=GY-h;cx0=gx+14;tw=16}
-   else CK.t.forEach(([w,h,sp,cr,st])=>{
+   else CK.t.forEach(([w,h,sp,cr,st],n)=>{if(!n)h=Math.max(h,28);
     tw=w;cx0=gx+22-w/2;const y=base-h;
     body(cx0,y,w,h,sp);ov(cx0,y+Math.round(h*.3),w,2,st);ov(cx0,y+Math.round(h*.65),w,2,st);
     if(CK.o==='drip'){ledge(cx0,y-7,w,cr);frost(cx0-1,y-4,w+2,cr);for(let dx=2,k=0;dx<w-4;dx+=6,k++)drip(cx0+dx,y,[5,8,3,6][k%4],cr);base=y-6;topY=y-7}
@@ -1177,7 +1252,7 @@ function draw(){
    if(CK.top==='candles'){for(let ci=0;ci<3;ci++){const cx=gx+14+ci*6,ct=topY-5,f=(t+ci*5)%12<6?1:0;
       x.fillStyle=IK;x.fillRect(cx-1,ct-1,4,8);ov(cx,ct,2,6,'#8ee6ff');ov(cx,ct+1,2,1,'#fff');ov(cx,ct+4,2,1,'#fff');
       x.fillStyle=IK;x.fillRect(cx,ct-5-f,2,4);ov(cx,ct-4-f,2,3,f?'#ff9b35':'#ffd84a')}
-     cherry(gx+7,GY-44);cherry(gx+34,GY-44)}
+     const up=Math.max(0,28-CK.t[0][1]);cherry(gx+7,GY-44-up);cherry(gx+34,GY-44-up)}
    else if(CK.top==='cherry'){puff(mid-5,topY-3,'#fff4e6');puff(mid+1,topY-3,'#fff4e6');puff(mid-2,topY-6,'#fff4e6');cherry(mid-1,topY-10)}
    else if(CK.top==='berries'){
      [[-17,-9],[11,-9]].forEach(([d,dy])=>{cbox(mid+d,topY+dy,6,9,'#3b2016');ov(mid+d+1,topY+dy+2,4,1,"#a9704a");ov(mid+d+1,topY+dy+5,4,1,"#a9704a")});
@@ -1196,24 +1271,24 @@ function draw(){
      [[8,-12],[30,-9],[20,-27],[13,-32]].forEach(([a,b])=>{ov(gx+a,GY+b,1,3,'#fff');ov(gx+a-1,GY+b+1,3,1,'#fff')})}
 
   // дверной проход в нижней части торта (положение совпадает с проверкой входа в игре)
-  x.fillStyle=IK;x.fillRect(gx+16,GY-12,11,12);
-  {const near=st!=='splash'&&p&&Math.abs(p.x+5-(gx+21.5))<55&&Math.abs(p.y+14-GYc)<30;door+=((near?1:0)-door)*.12;if(door<.01)door=0;
-     x.fillStyle='#3b2430';x.fillRect(gx+18,GY-10,7,10);
-     if(door){x.globalAlpha=door;x.fillStyle='#ffb84d';x.fillRect(gx+18,GY-10,7,10);x.fillStyle='#ffdc85';x.fillRect(gx+19,GY-8,5,8);x.fillStyle='#fff4c4';x.fillRect(gx+20,GY-5,3,5);
-       poly('rgba(255,225,140,.35)',[[gx+18,GY],[gx+25,GY],[gx+30,GY+4],[gx+13,GY+4]]);disc(gx+21.5,GY-5,9,'rgba(255,215,120,.16)');x.globalAlpha=1}
-     const dw=7*(1-door*.75);x.fillStyle='#3b2430';x.fillRect(gx+18,GY-10,dw,10);
-     x.fillStyle='#ffe0a0';x.fillRect(gx+18+dw-2,GY-6,1,1)}
+  x.fillStyle=IK;x.fillRect(gx+15,GY-21,14,21);
+  {const near=st!=='splash'&&p&&Math.abs(p.x+5-(gx+22))<55&&Math.abs(p.y+14-GYc)<30;door+=((near?1:0)-door)*.12;if(door<.01)door=0;
+     x.fillStyle='#3b2430';x.fillRect(gx+17,GY-19,10,19);
+     if(door){x.globalAlpha=door;x.fillStyle='#ffb84d';x.fillRect(gx+17,GY-19,10,19);x.fillStyle='#ffdc85';x.fillRect(gx+18,GY-16,8,16);x.fillStyle='#fff4c4';x.fillRect(gx+20,GY-10,4,10);
+       poly('rgba(255,225,140,.35)',[[gx+17,GY],[gx+27,GY],[gx+33,GY+5],[gx+11,GY+5]]);disc(gx+22,GY-10,14,'rgba(255,215,120,.16)');x.globalAlpha=1}
+     const dw=10*(1-door*.75);x.fillStyle='#3b2430';x.fillRect(gx+17,GY-19,dw,19);
+     x.fillStyle='#ffe0a0';x.fillRect(gx+17+dw-2,GY-10,1,2)}
 
   // Тонкая стрелка с чёрным абрисом, направленная в правый верхний угол двери.
   x.lineCap='round'; x.lineJoin='round';
   const bob=(Math.sin(t/7)+1)*1.4;x.translate(-.59*bob,.81*bob); // стрелка «подталкивает» к двери
-  const ax=gx+34, ay=GY-22, tx=gx+27, ty=GY-12;
+  const ax=gx+36, ay=GY-31, tx=gx+29, ty=GY-21;
   x.strokeStyle=INK; x.lineWidth=2.2;
-  x.beginPath(); x.moveTo(ax,ay); x.lineTo(tx,ty); x.lineTo(gx+27.5, GY-15.3);
-  x.moveTo(tx,ty); x.lineTo(gx+30.6, GY-13.8); x.stroke();
+  x.beginPath(); x.moveTo(ax,ay); x.lineTo(tx,ty); x.lineTo(gx+29.5, GY-24.3);
+  x.moveTo(tx,ty); x.lineTo(gx+32.6, GY-22.8); x.stroke();
   x.strokeStyle='#f04444'; x.lineWidth=1.1;
-  x.beginPath(); x.moveTo(ax,ay); x.lineTo(tx,ty); x.lineTo(gx+27.5, GY-15.3);
-  x.moveTo(tx,ty); x.lineTo(gx+30.6, GY-13.8); x.stroke();
+  x.beginPath(); x.moveTo(ax,ay); x.lineTo(tx,ty); x.lineTo(gx+29.5, GY-24.3);
+  x.moveTo(tx,ty); x.lineTo(gx+32.6, GY-22.8); x.stroke();
   x.restore();
   // Конец уровня за тортом: флажок на полосатом шесте и пара леденцов (чтобы справа от торта не было пусто)
   {const fx=R-17,fl=Math.round(Math.sin(t/9));
@@ -1231,12 +1306,12 @@ function draw(){
  drawBees();
  drawButterflies();
  pts.forEach(a=>{if(a.fx){const k=(14-a.l)/14,r=3+k*11,z=2.5*(1-k)+.5;x.globalAlpha=1-k*k;for(const[u,v,m]of[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[.7,.7,.6],[-.7,.7,.6],[.7,-.7,.6],[-.7,-.7,.6]]){const X=a.x+u*r*m,Y=a.y+v*r*m;x.fillStyle='#e8920c';x.fillRect(X-z/2-.5,Y-z/2-.5,z+1,z+1);x.fillStyle='#fffbe0';x.fillRect(X-z/2,Y-z/2,z,z)}if(k<.4)disc(a.x,a.y,4*(1-k*2),'#fff');x.globalAlpha=1;return}x.fillStyle=a.c||C.y;x.fillRect(Math.round(a.x),Math.round(a.y),a.s||2,a.s||2)});
- if(st!=='splash'&&!(p.inv&&p.inv%8<4)){const fs=pose(),py=R2(p.y)-1+pdy-(fs.height/2-16);x.save();
+ if(st!=='splash'&&!(p.inv&&p.inv%8<4)){const fs=pose(),py=R2(p.y)-13.5;x.save();
    if(p.g){x.fillStyle='rgba(30,0,40,.3)';const feet=p.y+14;for(let c=Math.round(p.x)-1;c<Math.round(p.x)+11;c++){let sy=null;
      for(const q of P)if(!q.gone&&c>=q[0]&&c<q[0]+q[2]&&Math.abs(q[1]-feet)<=3)sy=Math.round(q[1]);
      if(sy===null&&L.G.some(g=>c>=g[0]&&c<g[0]+g[1])){const v=GY-Math.round(hh(c));if(Math.abs(v-feet)<=4)sy=v}
      if(sy!==null)x.fillRect(c,sy,1,1.5)}}
-  if(p.f<0){x.translate(R2(p.x)+11,0);x.scale(-1,1);dg(fs,0,py);if(L.moon)drawHelm(0,py+(fs.height/2-16))}else{dg(fs,R2(p.x)-1,py);if(L.moon)drawHelm(R2(p.x)-1,py+(fs.height/2-16))}x.restore()}
+  const hx=p.f<0?0:R2(p.x)-4.5;{const q=(p.an&&p.an.sq)||0,cx=R2(p.x)+5,fy=R2(p.y)+14;x.translate(cx,fy);x.transform(1,0,-((p.an&&p.an.sk)||0)*p.f,1,0,0);x.scale(1-q*.8,1+q);x.translate(-cx,-fy)} /* растягиваем от ступней */if(p.f<0){x.translate(R2(p.x)+14.5,0);x.scale(-1,1)}x.drawImage(fs,hx,py,18,28);if(L.moon)drawHelm(hx+4+hox/2,py+10.5+hdy/2);x.restore()}
  drawSnow();drawSprinkles();
  x.restore();
  x.font='8px "Press Start 2P",monospace';x.textBaseline='top';
