@@ -233,7 +233,6 @@ function animate(){const n=p.an||(p.an={...REST,run:0}),g_={...REST},SK=L.moon?M
  if(n.stop>0)n.stop--;
  n.wasG=p.g;n.sqv=((n.sqv||0)-(n.sq||0)*.2)*.72;n.sq=(n.sq||0)+n.sqv;
  const set=v=>Object.assign(g_,v),run=p.g&&Math.abs(p.vx)>.15&&(K.r||K.l||!L.ice);
- if(p.g&&!run)n.st=0;
  if(p.inv>60)set({lx:-8,ly:0,rx:8,ry:0,ax:-2,al:1,bx:2,bl:1,lift:4});
  else if(!p.g){
   if(p.vy<-2.5*SK)set({lx:-7,ly:4,rx:6,ry:-4,ax:-2,al:1,bx:1,bl:4,sw:2,dy:-1});
@@ -245,7 +244,7 @@ function animate(){const n=p.an||(p.an={...REST,run:0}),g_={...REST},SK=L.moon?M
   const foot=f=>{f%=1;if(f<.38)return[5-10*f/.38,0];const q=(f-.38)/.62;return[-5*Math.cos(Math.PI*q)-1.5*Math.sin(Math.PI*q),Math.sin(Math.PI*Math.pow(q,.75))*6]};
   const A=foot(c),B=foot(c+.5),fly=Math.cos((c-.44)*Math.PI*4); // fly: 1 - обе ноги в воздухе, -1 - опора
   set({ax:A[0],al:A[1],bx:B[0],bl:B[1],dy:-.8-1.8*fly,ox:2,el:10,lx:.5-6.5*Math.cos(a),ly:5+1.5*Math.cos(a),rx:.5+6.5*Math.cos(a),ry:5-1.5*Math.cos(a),sw:6+Math.sin(a*2-1),lift:3-2*Math.sin(a*2-2)})
-  const m=Math.max(0,Math.min(1,((n.st=(n.st||0)+1)-10)/6)); // 0 - шаг, 1 - бег: после старта пара кадров шага
+  const m=Math.max(0,Math.min(1,(Math.abs(p.vx)-1.05)/.6)); // 0 - шаг, 1 - бег
   if(m<1){const w=n.run/18%1,wa=w*Math.PI*2,ws=Math.sin(wa),step=f=>{f%=1;if(f<.5)return[3-12*f,0];const q=(f-.5)*2;return[-3*Math.cos(Math.PI*q),Math.sin(Math.PI*q)*2.5]},C=step(w),D=step(w+.5),
    W={ax:C[0],al:C[1],bx:D[0],bl:D[1],dy:-Math.abs(ws),ox:0,el:3,lx:-3-3*Math.cos(wa),ly:8,rx:3+3*Math.cos(wa),ry:8,sw:1,lift:0};
    for(const i in W)g_[i]=W[i]+(g_[i]-W[i])*m}}
@@ -597,9 +596,11 @@ function upd(){gameFrames++;const GK=L.moon?MOON_G:1,SK=Math.sqrt(GK);
   if(!p.g){p.vx = ax * (L.moon?1.7*MOON_AIR:1.7)*(L.vert?1:1.13);p.wt=30}
   else if(ax){p.gt=(p.gt??99)+1;const sp=Math.abs(p.vx);
    if(p.vx*ax<0){p.vx+=ax*.22;p.wt=0} // разворот
-   else p.vx=ax*Math.min(RUNV,Math.max(1.1,sp+.08))} // короткий шаг и сразу разгон в бег
+   else if((p.wt=(p.wt||0)+1)<=24)p.vx=ax; // первые 0,4 с - шаг
+   else p.vx=ax*Math.min(RUNV,Math.max(1,sp)+.06)}
   // сразу после прыжка и на водопаде выбег совсем короткий, в один шажок
-  else{p.wt=0;p.gt=(p.gt??99)+1;p.vx=Math.sign(p.vx)*Math.max(0,Math.abs(p.vx)-(L.vert||p.gt<=45?.3:easy?.16:.08))} // чем больше число, тем короче выбег (.3 - примерно шажок)
+  else{p.wt=0;p.gt=(p.gt??99)+1;p.vx=Math.abs(p.vx)<=1.15?0: // после шага встаёт сразу
+    Math.sign(p.vx)*Math.max(0,Math.abs(p.vx)-(L.vert||p.gt<=45?.3:easy?.16:.08))} // чем больше число, тем короче выбег (.3 - примерно шажок)
   if(ax) p.f = ax;
  }
  if(K.j&&!jp)jb=7;jp=!!K.j;if(bn>0)jb=0;
