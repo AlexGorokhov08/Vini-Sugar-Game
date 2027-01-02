@@ -915,12 +915,28 @@ function bfSeats(){if(FLWL===L)return FLW;FLWL=L;FLW=[];let n=0;
  for(const a of L.G)for(let b=a[0]+10;b<a[0]+a[1]-6;b+=22){if((b/22|0)%2||b>L.w-100)continue;const hs=bhash(b*31337+7);
   if(n++%3===1)FLW.push({b,pal:FLW.length%4,hs:hs%997})}
  return FLW}
+let FLY=null;
 function drawButterflies() {
     if (lv !== 0) return;
-    for(let i=0;i<6;i++){ // пролетающие по уровню
-        const dir=i%2===0?1:-1, speed=.3+(i%3)*.1;
-        let bx=(i*250+t*speed*dir)%(L.w+300); if(bx<0)bx+=L.w+300; bx-=100;
-        if(bx>cam-40&&bx<cam+W+40) dbf(bx, 25+(i*15)%50+Math.sin(t/17+i*5)*12+Math.cos(t/9+i*3)*6, i%4, [0,1,2,1][((t+i*11)>>2)&3]);
+    // пролетающие по уровню: взмахи подбрасывают вверх, между ними провалы, иногда планирование и резкие повороты
+    if(!FLY||FLY.L!==L){FLY=[];FLY.L=L;for(let i=0;i<6;i++)FLY.push({x:i*250-60,y:22+(i*15)%45,vx:0,vy:0,dir:i%2?-1:1,tv:.4,ty:35,n:0,gl:false,w:Math.random(),sp:.09,tt:t,pal:i%4})}
+    for(const f of FLY){
+        if(t-f.tt>120)f.tt=t-1;
+        for(;f.tt<t;f.tt++){
+            if(--f.n<=0){
+                f.gl=!f.gl&&Math.random()<.4;
+                if(f.gl)f.n=14+Math.random()*26;
+                else{f.n=18+Math.random()*50;f.tv=f.dir*(Math.random()<.18?-.35:.2+Math.random()*.65);f.ty=16+Math.random()*56;f.sp=.08+Math.random()*.05}
+            }
+            if(f.gl){f.vx*=.99;f.vy=f.vy*.9+.022}
+            else{const was=f.w;f.w=(f.w+f.sp)%1;
+                if(was<.5&&f.w>=.5){f.vy-=.35+Math.random()*.35+(f.y>f.ty?.15:-.1);f.vx+=(Math.random()-.5)*.35} // толчок крыльями
+                f.vy+=.045;f.vx+=(f.tv-f.vx)*.04}
+            f.vy=Math.max(-.85,Math.min(.75,f.vy*.96));f.x+=f.vx;f.y+=f.vy;
+            if(f.y<8){f.y=8;f.vy=.2;f.ty=30}if(f.y>76){f.y=76;f.vy=-.6;f.ty=45}
+            if(f.x<-100)f.x+=L.w+300;if(f.x>L.w+200)f.x-=L.w+300;
+        }
+        if(f.x>cam-40&&f.x<cam+W+40)dbf(f.x,f.y,f.pal,f.gl?0:[0,1,2,1][Math.floor(f.w*4)]);
     }
     for(const f of bfSeats()){
         if (window.SBF.has(f.b)) continue;
