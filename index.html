@@ -232,7 +232,7 @@ function animate(){const n=p.an||(p.an={...REST,run:0}),g_={...REST},SK=L.moon?M
 
  if(n.stop>0)n.stop--;
  n.wasG=p.g;n.sqv=((n.sqv||0)-(n.sq||0)*.2)*.72;n.sq=(n.sq||0)+n.sqv;
- const set=v=>Object.assign(g_,v),run=p.g&&Math.abs(p.vx)>.15&&(K.r||K.l||!L.ice);
+ const set=v=>Object.assign(g_,v),run=p.g&&Math.abs(p.vx)>.15&&(K.r||K.l||!L.ice||st==='cele');
  if(p.inv>60)set({lx:-8,ly:0,rx:8,ry:0,ax:-2,al:1,bx:2,bl:1,lift:4});
  else if(!p.g){
   if(p.vy<-2.5*SK)set({lx:-7,ly:4,rx:6,ry:-4,ax:-2,al:1,bx:1,bl:4,sw:2,dy:-1});
@@ -250,6 +250,7 @@ function animate(){const n=p.an||(p.an={...REST,run:0}),g_={...REST},SK=L.moon?M
    for(const i in W)g_[i]=W[i]+(g_[i]-W[i])*m}}
  else{const b=Math.sin(t/8);set({dy:0,hd:b>-.5?1:0,sh:b>.5?1:0,ly:9+b*.5,ry:9+b*.5,sw:0});
   if(brake){set({ax:-3,al:0,bx:5,bl:0,dy:1.5,lx:-7,ly:3,rx:7,ry:2,sw:-2,lift:2});k=.5}}
+  if(st==='cele'&&CE<=50){const w=Math.sin(CE/4);set({rx:8+w*2,ry:-5+Math.abs(w),hd:0,dy:0})} // машет рукой
  // 3 с без управления - героиня развлекается: сценка 2 с, потом снова 3 с покоя; порядок: машет, пляшет, затем пляшет, машет, и так по кругу
  n.idle=p.g&&Math.abs(p.vx)<=.1&&!K.l&&!K.r&&!K.j&&!p.inv&&bn<=0?(n.idle||0)+1:0;n.fun=0;
  const f=n.idle-180,c=f%300;
@@ -445,7 +446,25 @@ function build(retry){GCH=null;L=LV[lv];MEL=[];if(L.vert){buildV(retry);return}P
   ITEMS=ITEMS.filter(a=>a[1]<L.w-88-8);ITEMS.forEach(a=>P.forEach(q=>{if(a[1]+8>q[0]&&a[1]<q[0]+q[2]&&a[2]<q[1]+7&&a[2]+8>q[1])a[2]=q[1]-12}));
   settle();
   items=ITEMS.map(a=>({t:a[0],x:a[1],y:a[2],on:1}));p={x:20,y:44,vx:0,vy:0,g:false,f:1,inv:0};score=0;pts=[];bn=retry?60:150;cam=0; window.SBF=new Set(); window.BF=[]; window.Swarms={};}
-let ac;function beep(f,d=.08){try{ac=ac||new AudioContext();const o=ac.createOscillator(),v=ac.createGain();o.type='square';o.frequency.value=f;v.gain.value=.1;v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(v);v.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+let ac;// мягкий «прыг»: тон скользит вверх, высота чуть разная; в космосе протяжнее
+function hop(moon){if(!ac||!mg)return;const T=ac.currentTime,D=moon?.28:.14,k=.94+Math.random()*.12,o=ac.createOscillator(),g=ac.createGain();
+ o.type='triangle';o.frequency.setValueAtTime(330*k,T);o.frequency.exponentialRampToValueAtTime(780*k,T+D*.8);
+ g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(.28,T+.012);g.gain.setValueAtTime(.28,T+D*.45);g.gain.exponentialRampToValueAtTime(.001,T+D);o.connect(g);g.connect(mg);o.start(T);o.stop(T+D)}
+// «дзынь-дзинь» за сладость: подряд (до 1,5 с паузы) тон поднимается по ступенькам
+let combo=0,comboT=0;
+function ding(){if(!ac||!mg)return;const T=ac.currentTime;combo=T-comboT<1.5?Math.min(combo+1,7):0;comboT=T;const f=880*Math.pow(2,[0,2,4,5,7,9,11,12][combo]/12);
+ [[f,0],[f*1.5,.065]].forEach(([q,w])=>{const o=ac.createOscillator(),g=ac.createGain(),a=T+w;o.type='sine';o.frequency.value=q;
+  g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(.2,a+.008);g.gain.exponentialRampToValueAtTime(.001,a+.18);o.connect(g);g.connect(mg);o.start(a);o.stop(a+.2)})}
+function tone(type,f0,f1,w,D,v){const o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime+w;o.type=type;o.frequency.setValueAtTime(f0,a);o.frequency.exponentialRampToValueAtTime(f1,a+D);
+ g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(v,a+.012);g.gain.exponentialRampToValueAtTime(.001,a+D);o.connect(g);g.connect(mg);o.start(a);o.stop(a+D+.02)}
+// урон: огонёк - «пшш» и тон вниз; падение в яму - длинный свист вниз
+function ouch(fall){if(!ac||!mg)return;if(fall){tone('triangle',700,140,0,.45,.28);return}
+ tone('triangle',440,150,0,.28,.3);const T=ac.currentTime,b=ac.createBuffer(1,Math.ceil(ac.sampleRate*.22),ac.sampleRate),d=b.getChannelData(0);
+ for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2);
+ const o=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();o.buffer=b;f.type='highpass';f.frequency.value=2500;g.gain.value=.18;o.connect(f);f.connect(g);g.connect(mg);o.start(T)}
+// сердечко: тёплое восходящее трезвучие
+function heal(){if(!ac||!mg)return;[523,659,784,1047].forEach((f,i)=>tone('sine',f,f,i*.07,i<3?.22:.45,.2))}
+function beep(f,d=.08){try{ac=ac||new AudioContext();const o=ac.createOscillator(),v=ac.createGain();o.type='square';o.frequency.value=f;v.gain.value=.1;v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(v);v.connect(mg||ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 let wtS,wtG;
 let wtOn=false;
 function manageWater(a){ // тихий шум воды на уровне с водопадом
@@ -477,6 +496,13 @@ const TR=[
 
 let mg,cur=-1,mFade=1,mstep=0,mnext=0,muted=false;
 function mInit(){try{if(!ac)ac=new AudioContext();if(!mg){mg=ac.createGain();mg.connect(ac.destination)}if(mg){mg.gain.cancelScheduledValues(ac.currentTime);mg.gain.setValueAtTime(muted?0:1,ac.currentTime);}if(ac.state==='suspended')ac.resume()}catch(e){}}
+// «вшшш», как взмах крыла: фильтрованный шум; выше при закрытии пончика, ниже при раскрытии
+function chime(down){if(!ac||!mg)return;const T=ac.currentTime,D=.45,b=ac.createBuffer(1,Math.ceil(ac.sampleRate*D),ac.sampleRate),d=b.getChannelData(0);
+ for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ const o=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),F=down?[1100,1600,350]:[500,2600,900];o.buffer=b;f.type='bandpass';f.Q.value=1.4;
+ f.frequency.setValueAtTime(F[0],T);f.frequency.exponentialRampToValueAtTime(F[1],T+D*.45);f.frequency.exponentialRampToValueAtTime(F[2],T+D);
+ g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(.22,T+D*.4);g.gain.exponentialRampToValueAtTime(.001,T+D);
+ o.connect(f);f.connect(g);g.connect(mg);o.start(T)}
 function mus(i){cur=i;mstep=0;mnext=0}
 function nt(T,d,o){const s=SC[T.s];return T.r+s[d%s.length]+12*Math.floor(d/s.length)+(o||0)}
 
@@ -534,12 +560,12 @@ mInit();setInterval(mtick,60);
 function show(id){['splash','mode','over','win'].forEach(s=>$(s).hidden=s!==id)}
 function setSt(s){st=s;g.dataset.st=s}
 function newGame(){
- mInit();lives=3;tot=0;gameFrames=0;totalHurts=0;fails=0;build();mus(1);mFade=0;show('');setSt('play');placeMu();beep(440);
+ mInit();lives=3;tot=0;gameFrames=0;totalHurts=0;fails=0;build();mus(1);mFade=0;show('');setSt('play');placeMu();
  setTimeout(() => { if($('rothint')) $('rothint').style.display='none'; }, 5000);
 }
-function act(){if(st==='splash'&&startLock)return;mInit();if(st==='fin'){if(Date.now()-finT<1000)return; // защита от случайного пропуска экрана с промокодом
+function act(){if(st==='cele'||st==='splash'&&startLock)return;mInit();if(st==='fin'){if(Date.now()-finT<1000)return; // защита от случайного пропуска экрана с промокодом
   setSt('fin2');$('win').classList.remove('pcv');$('pc').hidden=true;$('ws').innerHTML='';$('wt').textContent=easy?'Теперь попробуй поинтереснее':'Сыграем ещё?';$('wh').textContent='Сыграть ещё раз';return}
- if(st==='nxt'){lv++;build();mus(lv+1);show('');setSt('play');beep(440)}else if(st==='over'){lives=3;build(1);show('');setSt('play');beep(440)}else if(st!=='play'){if($('mode').hidden){show('mode');$('easy').focus()}else pick(document.activeElement!==$('hard'))}}
+ if(st==='nxt'){lv++;build();OP=30;mus(lv+1);show('');setSt('play');chime(true)}else if(st==='over'){lives=3;build(1);show('');setSt('play');beep(440)}else if(st!=='play'){if($('mode').hidden){show('mode');$('easy').focus()}else pick(document.activeElement!==$('hard'))}}
 let picking=false;
 // Отчёт о каждом прохождении в Google Apps Script
 const STATS_URL='https://script.google.com/macros/s/AKfycbzJ-HvrE-_N6zyJujUcy_4ew_TnDhM6CWtPIVdekaH6iDRtgupl59tXeNe7fSkC5oT-RQ/exec';
@@ -553,10 +579,23 @@ $('toeasy').addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropa
 const DROP_T=24; // сколько кадров платформа трясётся перед падением (60 кадров = 1 с), было 60
 let HSTOP=0,SHK=0; // хит-стоп и тряска от огонька, в кадрах
 const NOSHAKE=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function hurt(fall){if(!fall){HSTOP=4;SHK=NOSHAKE?0:12}if(!easy)lives--;totalHurts++;beep(150,.25);if(lives<=0){fails++;$('toeasy').hidden=fails<5;setSt('over');show('over');return}
+function hurt(fall){if(!fall){HSTOP=4;SHK=NOSHAKE?0:12}if(!easy)lives--;totalHurts++;ouch(fall);if(lives<=0){fails++;$('toeasy').hidden=fails<5;setSt('over');show('over');return}
  if(fall){p.x=L.G.filter(a=>a[0]<=p.x).pop()[0]+10;p.y=(surf(p.x+4)??GY)-20;p.vy=0;if(easy&&p.safe){p.x=p.safe[0];p.y=p.safe[1]}p.vx=0;p.on=null}else p.vy=-4*(L.moon?Math.sqrt(MOON_G):1);p.inv=90;
  MP.forEach(q=>{if(q.drop){q[1]=q.y0;q.dT=0;q.dV=0;q.dx=0;q.dy=0;}});}
 
+let CE=0,CEY=0,OP=0; // финал у торта (кадры) и раскрытие «печеньки» на новом уровне
+function cele(){CE++;
+ p.y=CEY;p.g=true;p.vy=0;p.joy=CE<50?2:0;
+ p.vx=0;if(CE>50&&CE<=80){p.f=1;p.vx=.7;p.x+=.7} // помахала и шагает в проём
+ if(CE===113)chime();
+ animate();if(CE>=145)fin()}
+// переход: пончик с посыпкой, героиню видно в дырке
+function cookieWipe(){const k=st==='cele'?1-Math.max(0,CE-113)/30:st==='nxt'||st==='fin'||st==='fin2'?0:st==='play'&&OP>0?1-OP/30:1;
+ if(k>=1)return;const door=st!=='play',gx=L.vert?L.gx:L.w-88,ox=(door?gx+22:p.x+5)-cam,oy=p.y+4+(L.vert?cy:8),r=Math.max(0,k)*(Math.hypot(W,H)+6)-3;
+ const ring=(d,amp,c)=>{x.fillStyle=c;x.beginPath();x.rect(-9,-9,W+18,H+18);for(let i=0;i<=72;i++){const a=i/72*Math.PI*2,q=Math.max(0,r+d+Math.sin(a*7)*amp);x[i?'lineTo':'moveTo'](ox+Math.cos(a)*q,oy+Math.sin(a)*q)}x.fill('evenodd')};
+ ring(0,0,'#8a5214');ring(2,0,'#e6ac62');ring(9,0,'#d99a52');ring(12,2.5,'#c9527e');ring(14,2.5,'#ff8fba');
+ for(let i=0;i<150;i++){const q=bhash(i*97+13),a=q%W,b=(q>>>9)%H;if(Math.hypot(a-ox,b-oy)<r+21)continue;
+  x.fillStyle=['#fff','#ffd84a','#7de0ff','#8fe388','#b07ae0'][i%5];if(q%2)x.fillRect(a,b,5,1.5);else x.fillRect(a,b,1.5,5)}}
 function fin(){tot+=score;CNT[lv]=items.length;const last=lv>=LV.length-1;setSt(last?'fin':'nxt');const mx=CNT.reduce((a,b)=>a+b,0),pc=Math.round(tot/mx*100),need=90,ok=last&&pc>=need;$('win').classList.toggle('pcv',ok);$('pc').hidden=!ok;
  const secs=Math.floor(gameFrames/60), m=Math.floor(secs/60), s=secs%60, timeStr=(m>0?m+'м ':'')+s+'с';
  let stText='Сладости: '+tot+' из '+mx+' ('+pc+'%)';
@@ -570,7 +609,7 @@ function fin(){tot+=score;CNT[lv]=items.length;const last=lv>=LV.length-1;setSt(
  finT=Date.now();
   if(last)report({easy,secs,hurts:totalHurts,got:tot,total:mx});
   $('wt').textContent=last?'Все уровни пройдены!':'Уровень '+(lv+1)+' пройден!';
- $('wh').textContent='Продолжить';show('win');beep(660,.3)}
+ $('wh').textContent='Продолжить';show('win')}
 
 const fx=f=>{if(!L.mv)return f.x;const lo=f.minX,D=f.maxX-f.minX;if(D<=2)return lo;const v=L.mv/(L.fd||25)*(easy?.35:.64),u=(((t*v+f.u0)%(2*D))+2*D)%(2*D);return lo+(u<=D?u:2*D-u)}; // огонёк ходит по всему отрезку от края до края
 function fY(a){let y=surf(a);P.forEach(q=>{if(a>=q[0]&&a<=q[0]+q[2]&&q[1]>GY)y=q[1];});return y??GY;}
@@ -606,7 +645,7 @@ function upd(){gameFrames++;const GK=L.moon?MOON_G:1,SK=Math.sqrt(GK);
   if(ax) p.f = ax;
  }
  if(K.j&&!jp)jb=7;jp=!!K.j;if(bn>0)jb=0;
- if(jb>0&&(p.g||p.cy>0)&&bn<=0){p.vy=(L.vert?(easy?-7.5:-6.9):(easy?-7.1:-6.6))*SK;p.g=false;p.cy=0;jb=0;p.gt=0;p.jh=1;p.jt=0;beep(520)}else if(jb>0)jb--;
+ if(jb>0&&(p.g||p.cy>0)&&bn<=0){p.vy=(L.vert?(easy?-7.5:-6.9):(easy?-7.1:-6.6))*SK;p.g=false;p.cy=0;jb=0;p.gt=0;p.jh=1;p.jt=0;hop(L.moon)}else if(jb>0)jb--;
  if(p.jh){p.jt++;if(!K.j&&p.jt>=3&&p.vy<-5.5*SK)p.vy=-5.5*SK;if(p.vy>=0)p.jh=0}
  p.vy=Math.min(p.vy+.45*GK,9*SK);
  let nx=p.x+p.vx;for(const q of P)if(q[1]>GY+10&&p.y+14>GY&&p.x+8>=q[0]&&p.x+2<=q[0]+q[2]){if(nx+2<q[0]){nx=q[0]-2;p.vx=0}if(nx+8>q[0]+q[2]){nx=q[0]+q[2]-8;p.vx=0}}
@@ -621,9 +660,9 @@ function upd(){gameFrames++;const GK=L.moon?MOON_G:1,SK=Math.sqrt(GK);
  if(easy&&p.g){const q=p.stand;if(q?!q.mv&&!q.melt&&!q.drop&&p.x+2>=q[0]&&p.x+8<=q[0]+q[2]:surf(p.x-4)!=null&&surf(p.x+14)!=null)p.safe=[p.x,p.y]} // точка возврата после падения
  if(p.y>(easy&&L.vert&&p.safe?Math.min(H+20,p.safe[1]+90):H+20))hurt(true);
  if(p.joy>0)p.joy--;animate();p.still=p.g&&Math.abs(p.vx)<=.1?(p.still||0)+1:0;
- for(const it of items)if(it.on&&p.x+8>it.x&&p.x+2<it.x+8&&p.y+14>it.y&&p.y<it.y+8){it.on=0;p.joy=22;score++;beep(880,.1);pts.push({x:it.x+4,y:it.y+4,vx:0,vy:0,g:0,l:14,fx:1});
+ for(const it of items)if(it.on&&p.x+8>it.x&&p.x+2<it.x+8&&p.y+14>it.y&&p.y<it.y+8){it.on=0;p.joy=22;score++;ding();pts.push({x:it.x+4,y:it.y+4,vx:0,vy:0,g:0,l:14,fx:1});
   for(let i=0;i<6;i++)pts.push({x:it.x+4,y:it.y+4,vx:Math.random()*2-1,vy:-Math.random()*2,l:20})}
- for(const h of hearts)if(h.on&&lives<3&&p.x+8>h.x&&p.x+2<h.x+7&&p.y+14>h.y&&p.y<h.y+7){h.on=0;lives++;beep(990,.15);for(let i=0;i<8;i++)pts.push({x:h.x+3,y:h.y+3,vx:Math.random()*2-1,vy:-Math.random()*2,l:20,c:'#e0556b'})}
+ for(const h of hearts)if(h.on&&lives<3&&p.x+8>h.x&&p.x+2<h.x+7&&p.y+14>h.y&&p.y<h.y+7){h.on=0;lives++;heal();for(let i=0;i<8;i++)pts.push({x:h.x+3,y:h.y+3,vx:Math.random()*2-1,vy:-Math.random()*2,l:20,c:'#e0556b'})}
  if(!p.inv)for(const f of FLM){const a=fx(f),yy=f.y!==undefined?f.y:fY(Math.round(a)+4);if(p.x+8>a+1&&p.x+2<a+7&&p.y+14>yy-6&&p.y<yy){hurt(false);break}}
  pts.forEach(a=>{a.x+=a.vx;a.y+=a.vy;a.vy+=a.g!==undefined?a.g:.1;a.l--});pts=pts.filter(a=>a.l>0);
  // Завершение только когда девочка полностью вошла в дверной проём и стоит на земле.
@@ -634,7 +673,7 @@ function upd(){gameFrames++;const GK=L.moon?MOON_G:1,SK=Math.sqrt(GK);
  // На земле у входа: спрайт целиком в ширине проёма, ступни на уровне земли.
  // Координата p.y — верх персонажа, поэтому проверяем его нижний край, а не верх.
  const insideVertically=girlBottom>=GYc-1 && girlBottom<=GYc+2;
- if(p.g && fullyInside && insideVertically)fin();
+ if(p.g && fullyInside && insideVertically){setSt('cele');CE=0;CEY=p.y;p.vx=p.vy=0;p.inv=0}
  if(L.vert){const ex=Math.max(0,Math.min(24,(L.top+120-p.y)/134*24)),cyMax=62-(L.top-14)+24;let rate=.09;
   if(p.y<=L.top-12)camT=cyMax; // на верхней площадке камера стоит на месте
   else if(p.g)camT=62-p.y+ex; // стоим на платформе: камера плавно едет к ней, прыжки её не дёргают
@@ -1310,7 +1349,7 @@ function draw(){
 
   // дверной проход в нижней части торта (положение совпадает с проверкой входа в игре)
   x.fillStyle=IK;x.fillRect(gx+15,GY-21,14,21);
-  {const near=st!=='splash'&&p&&Math.abs(p.x+5-(gx+22))<55&&GYc-p.y-14>-30&&GYc-p.y-14<90; /* в прыжке над тортом дверь остаётся открытой */door+=((near?1:0)-door)*.12;if(door<.01)door=0;
+  {const near=st!=='splash'&&!((st==='cele'&&CE>83)||st==='nxt'||st==='fin'||st==='fin2')&&p&&Math.abs(p.x+5-(gx+22))<55&&GYc-p.y-14>-30&&GYc-p.y-14<90; /* в прыжке над тортом дверь остаётся открытой */door+=((near?1:0)-door)*.12;if(door<.01)door=0;
      x.fillStyle='#3b2430';x.fillRect(gx+17,GY-19,10,19);
      if(door){x.globalAlpha=door;x.fillStyle='#ffb84d';x.fillRect(gx+17,GY-19,10,19);x.fillStyle='#ffdc85';x.fillRect(gx+18,GY-16,8,16);x.fillStyle='#fff4c4';x.fillRect(gx+20,GY-10,4,10);
        poly('rgba(255,225,140,.35)',[[gx+17,GY],[gx+27,GY],[gx+33,GY+5],[gx+11,GY+5]]);disc(gx+22,GY-10,14,'rgba(255,215,120,.16)');x.globalAlpha=1}
@@ -1345,13 +1384,14 @@ function draw(){
  drawButterflies();
  pts.forEach(a=>{if(a.fx){const k=(14-a.l)/14,r=3+k*11,z=2.5*(1-k)+.5;x.globalAlpha=1-k*k;for(const[u,v,m]of[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[.7,.7,.6],[-.7,.7,.6],[.7,-.7,.6],[-.7,-.7,.6]]){const X=a.x+u*r*m,Y=a.y+v*r*m;x.fillStyle='#e8920c';x.fillRect(X-z/2-.5,Y-z/2-.5,z+1,z+1);x.fillStyle='#fffbe0';x.fillRect(X-z/2,Y-z/2,z,z)}if(k<.4)disc(a.x,a.y,4*(1-k*2),'#fff');x.globalAlpha=1;return}x.fillStyle=a.c||C.y;x.fillRect(Math.round(a.x),Math.round(a.y),a.s||2,a.s||2)});
  if(st!=='splash'&&!(p.inv&&p.inv%8<4)){const fs=pose(),py=R2(p.y)-13.5;x.save();
-   if(p.g){x.fillStyle='rgba(30,0,40,.3)';const feet=p.y+14;for(let c=Math.round(p.x)-1;c<Math.round(p.x)+11;c++){let sy=null;
+   if(p.g&&!(st!=='play'&&CE>57)){x.fillStyle='rgba(30,0,40,.3)';const feet=p.y+14;for(let c=Math.round(p.x)-1;c<Math.round(p.x)+11;c++){let sy=null;
      for(const q of P)if(!q.gone&&c>=q[0]&&c<q[0]+q[2]&&Math.abs(q[1]-feet)<=3)sy=Math.round(q[1]);
      if(sy===null&&L.G.some(g=>c>=g[0]&&c<g[0]+g[1])){const v=GY-Math.round(hh(c));if(Math.abs(v-feet)<=4)sy=v}
      if(sy!==null)x.fillRect(c,sy,1,1.5)}}
-  const hx=p.f<0?0:R2(p.x)-4.5;{const q=(p.an&&p.an.sq)||0,cx=R2(p.x)+5,fy=R2(p.y)+14;x.translate(cx,fy);x.transform(1,0,-((p.an&&p.an.sk)||0)*p.f,1,0,0);x.scale(1-q*.8,1+q);x.translate(-cx,-fy)} /* растягиваем от ступней */if(p.f<0){x.translate(R2(p.x)+14.5,0);x.scale(-1,1)}if(L.moon){x.save();x.beginPath();x.rect(hx-20,py-20,60,70);x.rect(hx,py+12,6.5,8);x.clip('evenodd')}x.drawImage(fs,hx,py,18,28);if(L.moon)x.restore();if(L.moon)drawHelm(hx+4+hox/2,py+10.5+hdy/2);x.restore()}
+  const hx=p.f<0?0:R2(p.x)-4.5;{const q=(p.an&&p.an.sq)||0,cx=R2(p.x)+5,fy=R2(p.y)+14;x.translate(cx,fy);x.transform(1,0,-((p.an&&p.an.sk)||0)*p.f,1,0,0);x.scale(1-q*.8,1+q);x.translate(-cx,-fy)} /* растягиваем от ступней */if(st!=='play'&&st!=='over'&&CE>50){const gx=L.vert?L.gx:L.w-88;x.beginPath();x.rect(gx-40,p.y-40,40+Math.max(27,39-(CE-50)*1.5),70);x.clip()} /* всё правее косяка скрыто: она за стеной торта */if(p.f<0){x.translate(R2(p.x)+14.5,0);x.scale(-1,1)}if(L.moon){x.save();x.beginPath();x.rect(hx-20,py-20,60,70);x.rect(hx,py+12,6.5,8);x.clip('evenodd')}x.drawImage(fs,hx,py,18,28);if(L.moon)x.restore();if(L.moon)drawHelm(hx+4+hox/2,py+10.5+hdy/2);x.restore()}
  drawSnow();drawSprinkles();
  x.restore();
+ cookieWipe();
  x.font='8px "Press Start 2P",monospace';x.textBaseline='top';
  if(st!=='splash'){const s=score+'/'+items.length,ic=hudIcon(L.sw[0]),k=10/Math.max(ic.w,ic.h),iw=ic.w*k,ih=ic.h*k,pad=(13-ih)/2,w=Math.ceil(x.measureText(s).width+pad+iw)+6;if(cntW!==w){cntW=w;placeMu()}box(hdL,3+HY,w,13,'#fff');x.drawImage(ic.c,ic.x,ic.y,ic.w,ic.h,hdL+pad,3+HY+pad,iw,ih);x.fillStyle=INK;x.textAlign='left';x.fillText(s,hdL+pad+iw+3,6+HY)}
  if(st!=='splash'&&!easy){box(W-hdR-36,3+HY,36,13,'#fff');for(let i=0;i<lives;i++)x.drawImage(HT,W-hdR-33+i*11,6+HY)}
@@ -1367,7 +1407,7 @@ const HI={};function hudIcon(n){if(HI[n])return HI[n];const c=SP[n],d=c.getConte
 function snap(){PV=[];if(!p)return;PV.push([p,'x',p.x],[p,'y',p.y]);for(const q of MP)PV.push([q,0,q[0]],[q,1,q[1]]);PV.push([null,'cy',cy])}
 function smoothDraw(k){const real=[];for(const[o,n,was]of PV){const now=o?o[n]:cy,v=Math.abs(now-was)<20?was+(now-was)*k:now;real.push(now);if(o)o[n]=v;else cy=v}
  draw();PV.forEach(([o,n],i)=>{if(o)o[n]=real[i];else cy=real[i]})}
-let last=0,acc=0;function loop(ts){if(paused){manageWater(false);last=ts;requestAnimationFrame(loop);return}let d=Math.min(ts-last,100);if(Math.abs(d-16.67)<2.5)d=16.67;acc+=d;last=ts;while(acc>=16.67){snap();if(HSTOP>0){HSTOP--;acc-=16.67;continue}if(SHK>0)SHK--;if(st==='play')upd();if(st==='splash')cam=(cam+.35)%(L.w-W);t++;acc-=16.67}{const cc=(st==='play'&&bn<=0)?'1':'0';if(g.dataset.ctl!==cc)g.dataset.ctl=cc}smoothDraw(Math.min(1,acc/16.67));requestAnimationFrame(loop)}
+let last=0,acc=0;function loop(ts){if(paused){manageWater(false);last=ts;requestAnimationFrame(loop);return}let d=Math.min(ts-last,100);if(Math.abs(d-16.67)<2.5)d=16.67;acc+=d;last=ts;while(acc>=16.67){snap();if(HSTOP>0){HSTOP--;acc-=16.67;continue}if(SHK>0)SHK--;if(st==='play'){upd();if(OP>0)OP--}else if(st==='cele')cele();if(st==='splash')cam=(cam+.35)%(L.w-W);t++;acc-=16.67}{const cc=(st==='play'&&bn<=0)?'1':'0';if(g.dataset.ctl!==cc)g.dataset.ctl=cc}smoothDraw(Math.min(1,acc/16.67));requestAnimationFrame(loop)}
 {let taps=[],box=null,last=0,fr=0,sum=0,worst=0,slow=0,res=0;
  addEventListener('resize',()=>res++);
  addEventListener('pointerdown',e=>{if(e.clientX>innerWidth*.3||e.clientY>innerHeight*.45)return;const n=performance.now();taps=taps.filter(v=>n-v<3000);taps.push(n);if(taps.length<5)return;taps=[];
