@@ -551,7 +551,9 @@ function pick(e){if(picking)return;picking=true;mInit();const b=$(e?'easy':'hard
 for(const[id,e]of[['easy',true],['hard',false]])$(id).addEventListener('pointerdown',ev=>{ev.preventDefault();pick(e)});
 $('toeasy').addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();setTimeout(()=>{if(st!=='over')return;easy=true;act();placeMu()},140)});
 const DROP_T=24; // сколько кадров платформа трясётся перед падением (60 кадров = 1 с), было 60
-function hurt(fall){if(!easy)lives--;totalHurts++;beep(150,.25);if(lives<=0){fails++;$('toeasy').hidden=fails<5;setSt('over');show('over');return}
+let HSTOP=0,SHK=0; // хит-стоп и тряска от огонька, в кадрах
+const NOSHAKE=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function hurt(fall){if(!fall){HSTOP=4;SHK=NOSHAKE?0:12}if(!easy)lives--;totalHurts++;beep(150,.25);if(lives<=0){fails++;$('toeasy').hidden=fails<5;setSt('over');show('over');return}
  if(fall){p.x=L.G.filter(a=>a[0]<=p.x).pop()[0]+10;p.y=(surf(p.x+4)??GY)-20;p.vy=0;if(easy&&p.safe){p.x=p.safe[0];p.y=p.safe[1]}p.vx=0;p.on=null}else p.vy=-4*(L.moon?Math.sqrt(MOON_G):1);p.inv=90;
  MP.forEach(q=>{if(q.drop){q[1]=q.y0;q.dT=0;q.dV=0;q.dx=0;q.dy=0;}});}
 
@@ -1100,8 +1102,9 @@ function wallTile(){return art(150,60,()=>{const R=(a,b,w,h,c)=>{x.fillStyle=c;x
  for(const yy of[0,30]){R(0,yy,150,3,'#fff6e6');R(0,yy+3,150,.5,'#d9b98c');for(let a=2,k=0;a<146;a+=7,k++){const n=[4,7,3,5][k%4];R(a,yy+3,3,n,'#fff6e6');R(a+.5,yy+3+n,2,1,'#fff6e6');R(a+2.5,yy+3,.5,n,'#d9b98c')}for(let a=4;a<146;a+=5)R(a,yy+1,1.5,.5,['#ff5c8a','#4aa3d9','#e2b21f'][a%3])}
  // карамельная колонна у края шахты (левый край плитки)
  R(0,0,10,60,'#7a2036');for(let b=0;b<60;b+=.5){for(let a=1;a<9;a++)if(((b+a)%12)<6)R(a,b,1,.5,'#e0556b');else R(a,b,1,.5,'#fff3f3')}R(2,0,1.5,60,'rgba(255,255,255,.7)');R(6.5,0,2.5,60,'rgba(90,0,30,.25)')})}
+function shake(){if(SHK){const k=SHK/12;x.translate(R2(Math.sin(SHK*2.6)*3*k),R2(Math.abs(Math.cos(SHK*2.1))*2*k))}}
 function fWall(side){const ex=Math.round((side?252:52)-cam);if(side?ex>=W:ex<=0)return;WALL=WALL||wallTile();
- x.save();x.translate(ex,0);if(!side)x.scale(-1,1);for(let y=((Math.round(cy)%60)+60)%60-60;y<H;y+=60)for(let a=0;a<(side?W-ex:ex);a+=150)x.drawImage(WALL,a,y,150,60);x.restore()}
+ x.save();shake();x.translate(ex,0);if(!side)x.scale(-1,1);for(let y=((Math.round(cy)%60)+60)%60-120;y<H;y+=60)for(let a=0;a<(side?W-ex:ex)+8;a+=150) /* запас, чтобы при тряске не было щелей */x.drawImage(WALL,a,y,150,60);x.restore()}
 function drawSource(wx0,ww,yl){ // вершина: холмистая местность из печенья и молочное озеро, из которого вытекает водопад
  const lx=Math.round(52-cam),rx=Math.round(252-cam),L0=Math.round(78-cam),R0=Math.round(226-cam),cw=Math.round(cam);
  const hAt=(sx,side)=>{const t0=side?(sx-R0)/(rx-R0):(L0-sx)/(L0-lx);return 6+Math.round(t0*32)}; // высота холма над молоком
@@ -1227,6 +1230,7 @@ function box(a,b,w,h,f){x.fillStyle=INK;x.fillRect(a-1,b-1,w+2,h+2);x.fillStyle=
 let door=0;
 function draw(){
  manageWater(!!L.vert&&st==='play');bg();x.save();x.translate(-R2(cam),L.vert?R2(cy):8);
+ shake(); // трясётся только игровое поле и стены, не счётчик
  for(const q of P){if(q.melt){drawMelt(q);continue}const a=R2(q[0]+(q.drop&&q.dT>0&&q.dT<=DROP_T*(easy?3:1)?((t>>1)&1?1.5:-1.5):0)),y=R2(q[1]),w=q[2];
   x.drawImage(platImg(L.moon&&q[1]>GY?'beam':L.de,w,!!q.mv,!!q.drop),a-2,y-8/3,w+4,44/3);
    }
@@ -1363,7 +1367,7 @@ const HI={};function hudIcon(n){if(HI[n])return HI[n];const c=SP[n],d=c.getConte
 function snap(){PV=[];if(!p)return;PV.push([p,'x',p.x],[p,'y',p.y]);for(const q of MP)PV.push([q,0,q[0]],[q,1,q[1]]);PV.push([null,'cy',cy])}
 function smoothDraw(k){const real=[];for(const[o,n,was]of PV){const now=o?o[n]:cy,v=Math.abs(now-was)<20?was+(now-was)*k:now;real.push(now);if(o)o[n]=v;else cy=v}
  draw();PV.forEach(([o,n],i)=>{if(o)o[n]=real[i];else cy=real[i]})}
-let last=0,acc=0;function loop(ts){if(paused){manageWater(false);last=ts;requestAnimationFrame(loop);return}let d=Math.min(ts-last,100);if(Math.abs(d-16.67)<2.5)d=16.67;acc+=d;last=ts;while(acc>=16.67){snap();if(st==='play')upd();if(st==='splash')cam=(cam+.35)%(L.w-W);t++;acc-=16.67}{const cc=(st==='play'&&bn<=0)?'1':'0';if(g.dataset.ctl!==cc)g.dataset.ctl=cc}smoothDraw(Math.min(1,acc/16.67));requestAnimationFrame(loop)}
+let last=0,acc=0;function loop(ts){if(paused){manageWater(false);last=ts;requestAnimationFrame(loop);return}let d=Math.min(ts-last,100);if(Math.abs(d-16.67)<2.5)d=16.67;acc+=d;last=ts;while(acc>=16.67){snap();if(HSTOP>0){HSTOP--;acc-=16.67;continue}if(SHK>0)SHK--;if(st==='play')upd();if(st==='splash')cam=(cam+.35)%(L.w-W);t++;acc-=16.67}{const cc=(st==='play'&&bn<=0)?'1':'0';if(g.dataset.ctl!==cc)g.dataset.ctl=cc}smoothDraw(Math.min(1,acc/16.67));requestAnimationFrame(loop)}
 {let taps=[],box=null,last=0,fr=0,sum=0,worst=0,slow=0,res=0;
  addEventListener('resize',()=>res++);
  addEventListener('pointerdown',e=>{if(e.clientX>innerWidth*.3||e.clientY>innerHeight*.45)return;const n=performance.now();taps=taps.filter(v=>n-v<3000);taps.push(n);if(taps.length<5)return;taps=[];
