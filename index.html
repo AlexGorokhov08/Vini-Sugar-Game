@@ -248,11 +248,17 @@ function animate(){const n=p.an||(p.an={...REST,run:0}),g_={...REST},SK=L.moon?M
   if(m<1){const w=n.run/18%1,wa=w*Math.PI*2,ws=Math.sin(wa),step=f=>{f%=1;if(f<.5)return[3-12*f,0];const q=(f-.5)*2;return[-3*Math.cos(Math.PI*q),Math.sin(Math.PI*q)*2.5]},C=step(w),D=step(w+.5),
    W={ax:C[0],al:C[1],bx:D[0],bl:D[1],dy:-Math.abs(ws),ox:0,el:3,lx:-3-3*Math.cos(wa),ly:8,rx:3+3*Math.cos(wa),ry:8,sw:1,lift:0};
    for(const i in W)g_[i]=W[i]+(g_[i]-W[i])*m}}
- else{const b=Math.sin(t/13);set({dy:0,hd:b>-.5?1:0,sh:b>.5?1:0,ly:9+b*.5,ry:9+b*.5,sw:0});
+ else{const b=Math.sin(t/8);set({dy:0,hd:b>-.5?1:0,sh:b>.5?1:0,ly:9+b*.5,ry:9+b*.5,sw:0});
   if(brake){set({ax:-3,al:0,bx:5,bl:0,dy:1.5,lx:-7,ly:3,rx:7,ry:2,sw:-2,lift:2});k=.5}}
+ // 4 с без управления - героиня развлекается: по очереди машет рукой и пританцовывает (2 с), потом 4 с обычного покоя
+ n.idle=p.g&&Math.abs(p.vx)<=.1&&!K.l&&!K.r&&!K.j&&!p.inv&&bn<=0?(n.idle||0)+1:0;n.fun=0;
+ const f=n.idle-240;
+ if(f>=0&&f%360<120){n.fun=1;k=.5;const s=Math.sin(f%360/120*Math.PI*8); // 4 взмаха за 2 с
+  if((f/360|0)%2===0)set({rx:11+s*2.5,ry:-7-s,hd:0,sh:0,lift:1});
+  else set({lx:-8,rx:8,ly:3-s*5,ry:3+s*5,ox:s*1.4,hd:Math.abs(s)>.6?1:0,sh:0,dy:Math.abs(s)>.6?1:0,sw:s*2})}
  if(!run||p.sq>0||!p.g||p.inv>60)n.rt=0;
  for(const i in g_)n[i]+=(g_[i]-n[i])*(i==='dy'&&p.sq>0?.6:k)}
-function pose(){const n=p.an||REST,o={hat:L.moon?'':L.ice?'n':'c',face:p.inv>60?'hurt':p.joy>0?'joy':t%200>192?'blink':!p.g&&p.vy<-2.5?'joy':''};
+function pose(){const n=p.an||REST,o={hat:L.moon?'':L.ice?'n':'c',face:p.inv>60?'hurt':p.joy>0||n.fun?'joy':t%200>192?'blink':!p.g&&p.vy<-2.5?'joy':''};
  for(const i in REST)o[i]=Math.round(n[i]);hdy=o.dy+(o.hd||0);hox=o.ox;return heroImg(o)}
 const HELM=(()=>{const hw=[3,5,6,6,7,7,7,7,6,6],w=14,h=11,c=document.createElement('canvas');c.width=w+2;c.height=h+2;const q=c.getContext('2d');
  const m=Array.from({length:h},()=>Array(w).fill(0));
